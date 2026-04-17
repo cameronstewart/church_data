@@ -1,0 +1,141 @@
+# Sermon theme taxonomy: theme -> list of keyword triggers.
+# Matching is case-insensitive, whole-word. Keep keywords specific enough to
+# avoid false positives (e.g. don't add "love" alone — too generic).
+
+Gospel & Salvation:
+  - gospel
+  - salvation
+  - saved by grace
+  - justification
+  - atonement
+  - redemption
+  - born again
+
+Grace & Mercy:
+  - grace
+  - mercy
+  - forgiveness
+  - forgiven
+  - undeserved
+
+Faith & Trust:
+  - faith
+  - trust
+  - believe
+  - believing
+  - assurance
+
+Prayer:
+  - prayer
+  - praying
+  - intercession
+  - petition
+
+Discipleship:
+  - discipleship
+  - follow jesus
+  - disciple
+  - disciples
+  - obedience
+  - surrender
+
+Mission & Evangelism:
+  - mission
+  - missions
+  - evangelism
+  - great commission
+  - witness
+  - missionary
+
+Worship:
+  - worship
+  - praise
+  - adoration
+  - hymn
+  - reverence
+
+Holy Spirit:
+  - holy spirit
+  - spirit-filled
+  - pentecost
+  - spiritual gifts
+
+Suffering & Hope:
+  - suffering
+  - trials
+  - endurance
+  - perseverance
+  - hope
+  - lament
+
+Community & Church:
+  - church
+  - body of christ
+  - fellowship
+  - community
+  - unity
+
+Marriage & Family:
+  - marriage
+  - husband
+  - wife
+  - parenting
+  - family
+  - children
+
+Justice & Service:
+  - justice
+  - poor
+  - oppressed
+  - serve
+  - servant
+
+Identity in Christ:
+  - identity
+  - adopted
+  - child of god
+  - new creation
+
+Scripture & Word:
+  - scripture
+  - word of god
+  - bible study
+  - sola scriptura
+
+Advent & Christmas:
+  - advent
+  - christmas
+  - incarnation
+  - emmanuel
+
+Easter & Resurrection:
+  - easter
+  - resurrection
+  - risen
+  - empty tomb
+  - crucifixion
+
+Heaven & Eternity:
+  - heaven
+  - eternity
+  - eternal life
+  - new heavens
+  - new earth
+
+Sin & Repentance:
+  - sin
+  - repent
+  - repentance
+  - confession
+  - idolatry
+
+Love of God:
+  - god's love
+  - love of god
+  - agape
+
+Wisdom:
+  - wisdom
+  - proverbs of
+  - folly
+  - discernment

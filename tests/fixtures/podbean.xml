@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+  <channel>
+    <title>Test Podbean Sermons</title>
+    <link>https://example.podbean.com/</link>
+    <item>
+      <title>Faith in Trials - James 1</title>
+      <author>Elder Wang</author>
+      <itunes:duration>2400</itunes:duration>
+      <guid>podbean-a</guid>
+      <pubDate>Sun, 11 Feb 2024 11:00:00 +0000</pubDate>
+      <description>Perseverance and hope in suffering from James 1:2-12.</description>
+      <enclosure url="https://example.podbean.com/audio/james1.mp3" length="0" type="audio/mpeg"/>
+    </item>
+  </channel>
+</rss>

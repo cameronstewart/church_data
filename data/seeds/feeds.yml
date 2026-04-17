@@ -1,0 +1,49 @@
+# Seed churches with known sermon RSS feeds.
+# Sourced from Import_RSS_Church_Feeds.ipynb. Extend as new feeds are validated.
+- name: Balgowlah Anglican
+  denomination: Anglican
+  website: http://balgowlahanglican.com.au/
+  rss_feed_url: http://balgowlahanglican.com.au/feed/podcast/
+  city: Balgowlah
+  state: NSW
+  country: Australia
+
+- name: InChurch
+  denomination: Pentecostal
+  website: https://inchurch.com.au/
+  rss_feed_url: https://inchurch.com.au/podcast?format=rss
+  city: Brisbane
+  state: QLD
+  country: Australia
+
+- name: All Souls Anglican
+  denomination: Anglican
+  website: http://www.allsouls.net.au/
+  rss_feed_url: http://www.allsouls.net.au/itunes.rss
+  city: Leichhardt
+  state: NSW
+  country: Australia
+
+- name: Christ Church Hills (CCH)
+  denomination: Anglican
+  website: https://www.cch.net.au/
+  rss_feed_url: https://www.cch.net.au/podcast.xml
+  city: Baulkham Hills
+  state: NSW
+  country: Australia
+
+- name: Sydney Church of Christ
+  denomination: Churches of Christ
+  website: https://sydneychurchofchrist.org/
+  rss_feed_url: http://sydneychurchofchrist.podbean.com/feed/
+  city: Sydney
+  state: NSW
+  country: Australia
+
+- name: Sydney Life CFC
+  denomination: Pentecostal
+  website: https://sydneylifecfc.com/
+  rss_feed_url: http://sydneylifecfc.jellycast.com/podcast/feed/5
+  city: Sydney
+  state: NSW
+  country: Australia

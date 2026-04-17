@@ -37,9 +37,27 @@ Currently testing with Australian churches:
 ### Phase 1: Data Collection (In Progress)
 - [x] RSS feed parser
 - [x] Basic metadata extraction
-- [ ] Church directory/database
-- [ ] Automated feed discovery
-- [ ] Data persistence (SQLite/PostgreSQL)
+- [x] Church directory/database (SQLite)
+- [x] Automated feed discovery (denominational directories + site crawl)
+- [x] Bible reference extraction (pythonbible)
+- [x] Theme classification (keyword taxonomy)
+- [x] Streamlit dashboards (map, Bible heatmap, themes, search)
+
+## Running Phase 1
+
+```bash
+pip install -e .                          # installs package + deps
+python -m church_data init-db             # creates data/church_data.db
+python -m church_data seed                # loads the 6 seed feeds
+python -m church_data ingest --geocode    # fetch sermons, extract refs/themes, geocode churches
+python -m church_data discover --dry-run  # preview candidate feeds from directories
+python -m church_data dashboard           # launch Streamlit dashboards
+pytest                                    # run the test suite
+```
+
+Customize `data/seeds/feeds.yml`, `data/seeds/denominations.yml`, and
+`data/taxonomy/themes.yml` to adjust the seed feed list, discovery targets,
+and theme keyword taxonomy respectively.
 
 ### Phase 2: Audio Processing (Planned)
 - [ ] Audio file download and storage

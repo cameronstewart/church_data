@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+  <channel>
+    <title>Test iTunes Sermons</title>
+    <link>https://example.org/</link>
+    <description>Sunday messages</description>
+    <itunes:author>Pastor Jones</itunes:author>
+    <item>
+      <title>Prayer and the Gospel</title>
+      <itunes:author>Pastor Jones</itunes:author>
+      <itunes:subtitle>A message on Matthew 6</itunes:subtitle>
+      <itunes:duration>35:20</itunes:duration>
+      <guid>itunes-001</guid>
+      <pubDate>Sun, 03 Mar 2024 09:30:00 +0000</pubDate>
+      <description>Prayer, faith, and trusting God from Matthew 6:5-13.</description>
+      <enclosure url="https://example.org/audio/prayer.mp3" length="0" type="audio/mp4"/>
+    </item>
+  </channel>
+</rss>

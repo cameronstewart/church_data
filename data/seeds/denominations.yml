@@ -1,0 +1,25 @@
+# Denominational directories to scrape for member-church URLs.
+#
+# `link_selector` is a CSS selector matched against the rendered HTML of
+# `url`. It should target the <a> tags whose href points at a member church's
+# website. Selectors may need tweaking over time; the validator in
+# discovery/validators.py is the safety net.
+#
+# Keep these conservative — each directory should be spot-checked before
+# enabling in production. Entries marked `enabled: false` are skipped.
+
+- denomination: Anglican Diocese of Sydney
+  url: https://www.sydneyanglicans.net/churches
+  link_selector: "a.church-link, a[href*='.anglican.asn.au'], a[href*='.org.au'][href*='church']"
+
+- denomination: Presbyterian Church of Australia (NSW)
+  url: https://pcnsw.org.au/churches/
+  link_selector: "a[href^='http']:not([href*='pcnsw.org.au']):not([href*='facebook']):not([href*='twitter'])"
+
+- denomination: Baptist Churches NSW & ACT
+  url: https://nswactbaptists.org.au/find-a-church/
+  link_selector: "a[href^='http']:not([href*='nswactbaptists']):not([href*='facebook']):not([href*='twitter']):not([href*='mailto'])"
+
+- denomination: Australian Christian Churches
+  url: https://www.acc.org.au/find-a-church/
+  link_selector: "a[href^='http']:not([href*='acc.org.au']):not([href*='facebook']):not([href*='instagram']):not([href*='youtube'])"
