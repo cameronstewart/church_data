@@ -1,0 +1,89 @@
+/// Church/source dimension
+table Churches
+	lineageTag: 92ffeede-3905-4244-a44b-24377cf42165
+
+	column ChurchID
+		dataType: int64
+		isHidden
+		lineageTag: ffe256cb-84bc-4d9c-9b81-d0cf30ba9d90
+		summarizeBy: none
+		sourceColumn: id
+
+	column Name
+		dataType: string
+		lineageTag: 6df83270-dd99-4cd7-9d64-0d56d4ec44ef
+		sourceColumn: name
+
+	column Denomination
+		dataType: string
+		lineageTag: 1a9d4be4-3af2-4b7c-aedc-ea038375ed17
+		sourceColumn: denomination
+
+	column Website
+		dataType: string
+		lineageTag: 90a23f9d-2724-424a-875b-73cce8a080c3
+		dataCategory: WebUrl
+		sourceColumn: website
+
+	column RSSFeedURL
+		dataType: string
+		isHidden
+		lineageTag: c50e5a48-e0ce-401f-989e-329de259746f
+		dataCategory: WebUrl
+		sourceColumn: rss_feed_url
+
+	column City
+		dataType: string
+		lineageTag: ca4da873-09d1-4e1c-b637-d4f2952a4ecf
+		dataCategory: City
+		sourceColumn: city
+
+	column State
+		dataType: string
+		lineageTag: 15987d7b-6c8d-4e94-b7e0-83ca9c567f29
+		dataCategory: StateOrProvince
+		sourceColumn: state
+
+	column Country
+		dataType: string
+		lineageTag: f6cdb4bb-9798-4d2c-a8c3-d2d80f0f6785
+		dataCategory: Country
+		sourceColumn: country
+
+	column Latitude
+		dataType: double
+		lineageTag: c7f241af-9d04-4008-a48d-920d93c97e35
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: lat
+
+	column Longitude
+		dataType: double
+		lineageTag: 7d193e7a-d86f-4c62-b321-6f1aa6bfbd37
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: lon
+
+	column FeedType
+		dataType: string
+		lineageTag: 8cc949a0-263a-4e87-bb1e-0781aa040d58
+		sourceColumn: feed_type
+
+	column CreatedAt
+		dataType: dateTime
+		lineageTag: b0298ff7-7152-4a83-bc6f-9a9d8c1231ce
+		sourceColumn: created_at
+
+	column UpdatedAt
+		dataType: dateTime
+		lineageTag: 5cb682ac-5818-45d0-8a1f-6c173e031976
+		sourceColumn: updated_at
+
+	partition Churches = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=E:\CodeProjects\church_data\data\church_data.db;", "SELECT id, name, denomination, website, rss_feed_url, city, state, country, lat, lon, feed_type, created_at, updated_at FROM churches")
+				in
+				    Source
+

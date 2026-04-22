@@ -29,8 +29,10 @@ logger = logging.getLogger(__name__)
 class DirectorySpec:
     denomination: str
     url: str
-    link_selector: str
+    link_selector: str = ""  # retained for backward compat; ignored by directory_crawler
     base: Optional[str] = None
+    state: Optional[str] = None
+    js_rendered: bool = False
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,493 @@
+table _Measures
+	lineageTag: 38427aa5-1de4-434d-84c1-097615733546
+
+	measure 'Church Count' = COUNTROWS ( 'Dim Churches' )
+		formatString: #,0
+		displayFolder: Churches\Counts
+		lineageTag: 4fca12db-a3ef-4f03-8d3e-8816bb772669
+
+	measure 'Churches With Feed' = CALCULATE ( [Church Count], NOT ( ISBLANK ( 'Dim Churches'[RSSFeedURL] ) ) )
+		formatString: #,0
+		displayFolder: Churches\Counts
+		lineageTag: 604325e1-15b6-4e77-89bb-95828a0b280e
+
+	measure 'Denominations Represented' = DISTINCTCOUNT ( 'Dim Churches'[Denomination] )
+		formatString: #,0
+		displayFolder: Churches\Counts
+		lineageTag: 56afc8c3-eb85-4fe8-8092-f26cb9bb0240
+
+	measure 'States Represented' = DISTINCTCOUNT ( 'Dim Churches'[State] )
+		formatString: #,0
+		displayFolder: Churches\Counts
+		lineageTag: 415276d2-de82-44e7-8109-69bdb5b4eb20
+
+	measure 'Cities Represented' = DISTINCTCOUNT ( 'Dim Churches'[City] )
+		formatString: #,0
+		displayFolder: Churches\Counts
+		lineageTag: c8317275-d48a-4577-bbf3-df5dcbaa8b1d
+
+	/// Share of churches with at least one sermon ingested.
+	measure 'Coverage %' = DIVIDE ( [Churches With Sermons], [Church Count] )
+		formatString: 0.0%
+		displayFolder: Churches\Health
+		lineageTag: 18237511-7ed8-4c82-9513-8f580d7385cf
+
+	/// Churches with at least one sermon in the trailing 90 days.
+	measure 'Active Churches (90d)' =
+			CALCULATE (
+			    [Churches With Sermons],
+			    DATESINPERIOD ( 'Dim Date'[Date], MAX ( 'Dim Date'[Date] ), -90, DAY )
+			)
+		formatString: #,0
+		displayFolder: Churches\Health
+		lineageTag: b28432b1-7340-47ea-8c96-73e50d4b807b
+
+	/// Churches whose most recent sermon is older than 180 days.
+	measure 'Dormant Churches (>180d)' =
+			VAR _cutoff = MAX ( 'Dim Date'[Date] ) - 180
+			RETURN
+			    CALCULATE (
+			        [Church Count],
+			        FILTER (
+			            'Dim Churches',
+			            VAR _latest =
+			                CALCULATE ( MAX ( 'Fact Sermons'[SermonDate] ) )
+			            RETURN
+			                NOT ( ISBLANK ( _latest ) ) && _latest < _cutoff
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Churches\Health
+		lineageTag: a8b63561-34eb-450e-8e13-715e5cc3255d
+
+	/// Total number of sermons in the current filter context.
+	measure 'Sermon Count' = COUNTROWS ( 'Fact Sermons' )
+		formatString: #,0
+		displayFolder: Sermons\Counts
+		lineageTag: efec69e2-e3ba-473e-ac87-94686407971c
+
+	/// Count of distinct preacher names.
+	measure 'Distinct Preachers' = DISTINCTCOUNT ( 'Fact Sermons'[Preacher] )
+		formatString: #,0
+		displayFolder: Sermons\Counts
+		lineageTag: ed37f775-72bd-45d9-85b0-d02d16f76d5e
+
+	/// Count of distinct sermon series.
+	measure 'Distinct Series' = DISTINCTCOUNT ( 'Fact Sermons'[SeriesName] )
+		formatString: #,0
+		displayFolder: Sermons\Counts
+		lineageTag: e0f1ee19-59b5-4096-a8f5-063a541b37ae
+
+	/// Count of churches that have at least one sermon in the current filter context.
+	measure 'Churches With Sermons' = DISTINCTCOUNT ( 'Fact Sermons'[ChurchID] )
+		formatString: #,0
+		displayFolder: Sermons\Counts
+		lineageTag: a5e68053-24f0-4fea-9bc1-ccd078ed1cac
+
+	/// Average sermons per church across the current filter context.
+	measure 'Avg Sermons per Church' = DIVIDE ( [Sermon Count], [Churches With Sermons] )
+		formatString: #,0.0
+		displayFolder: Sermons\Counts
+		lineageTag: 9d0ff6b5-efed-4cc2-a635-9011c5af6d05
+
+	/// Total audio duration in hours.
+	measure 'Total Duration (Hours)' = DIVIDE ( SUM ( 'Fact Sermons'[DurationSeconds] ), 3600 )
+		formatString: #,0.0
+		displayFolder: Sermons\Duration
+		lineageTag: c6846517-c29d-4ec8-99b4-7cc576c2ee99
+
+	/// Average sermon duration in minutes.
+	measure 'Avg Duration (Minutes)' = DIVIDE ( AVERAGE ( 'Fact Sermons'[DurationSeconds] ), 60 )
+		formatString: #,0.0
+		displayFolder: Sermons\Duration
+		lineageTag: 48c9322e-8f06-4cf7-81e8-d243d41b614c
+
+	/// Earliest sermon date in the current filter context.
+	measure 'First Sermon Date' = MIN ( 'Fact Sermons'[SermonDate] )
+		formatString: Short Date
+		displayFolder: Sermons\Dates
+		lineageTag: 8805c372-4195-40dc-ae1f-3b1b67df55c9
+
+	/// Most recent sermon date in the current filter context.
+	measure 'Latest Sermon Date' = MAX ( 'Fact Sermons'[SermonDate] )
+		formatString: Short Date
+		displayFolder: Sermons\Dates
+		lineageTag: 26940723-1d0c-4461-bec0-6a49f9ce68fc
+
+	/// Total bible references extracted across sermons.
+	measure 'Bible Reference Count' = COUNTROWS ( 'Fact Bible References' )
+		formatString: #,0
+		displayFolder: Bible\Counts
+		lineageTag: 92e2bef5-2417-453c-acd9-1ee53d25d82c
+
+	measure 'Distinct Books Cited' = DISTINCTCOUNT ( 'Fact Bible References'[Book] )
+		formatString: #,0
+		displayFolder: Bible\Counts
+		lineageTag: c18ab2f1-5d22-4445-8194-1c5fe2a84dc3
+
+	measure 'Distinct Chapters Cited' = COUNTROWS ( SUMMARIZE ( 'Fact Bible References', 'Fact Bible References'[Book], 'Fact Bible References'[Chapter] ) )
+		formatString: #,0
+		displayFolder: Bible\Counts
+		lineageTag: ca624cc3-373d-4816-b9f1-893c1e305a05
+
+	measure 'Sermons with Bible Refs' = DISTINCTCOUNT ( 'Fact Bible References'[SermonID] )
+		formatString: #,0
+		displayFolder: Bible\Counts
+		lineageTag: 7385d688-8c81-41a5-83a1-decfbe13a5c7
+
+	measure 'Avg Refs per Sermon' = DIVIDE ( [Bible Reference Count], [Sermons with Bible Refs] )
+		formatString: #,0.0
+		displayFolder: Bible\Counts
+		lineageTag: af456710-68af-4137-a35e-7a91feec394e
+
+	/// Bible references from Old Testament books.
+	measure 'OT Reference Count' =
+			CALCULATE (
+			    [Bible Reference Count],
+			    'Fact Bible References'[Book] IN {
+			        "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy",
+			        "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel",
+			        "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles",
+			        "Ezra", "Nehemiah", "Esther", "Job", "Psalms", "Proverbs",
+			        "Ecclesiastes", "Song of Solomon", "Song of Songs",
+			        "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel",
+			        "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah",
+			        "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi"
+			    }
+			)
+		formatString: #,0
+		displayFolder: Bible\Testament Split
+		lineageTag: 1dbb7d86-fd32-468f-8c5d-c37495f89add
+
+	/// Bible references from New Testament books.
+	measure 'NT Reference Count' =
+			CALCULATE (
+			    [Bible Reference Count],
+			    'Fact Bible References'[Book] IN {
+			        "Matthew", "Mark", "Luke", "John", "Acts",
+			        "Romans", "1 Corinthians", "2 Corinthians", "Galatians",
+			        "Ephesians", "Philippians", "Colossians",
+			        "1 Thessalonians", "2 Thessalonians",
+			        "1 Timothy", "2 Timothy", "Titus", "Philemon",
+			        "Hebrews", "James", "1 Peter", "2 Peter",
+			        "1 John", "2 John", "3 John", "Jude", "Revelation"
+			    }
+			)
+		formatString: #,0
+		displayFolder: Bible\Testament Split
+		lineageTag: b87fa4da-00fe-440d-8fd2-2037016eaaed
+
+	measure 'OT Share %' = DIVIDE ( [OT Reference Count], [Bible Reference Count] )
+		formatString: 0.0%
+		displayFolder: Bible\Testament Split
+		lineageTag: e4789a46-46f9-4edd-8409-28a806cfa4c6
+
+	measure 'NT Share %' = DIVIDE ( [NT Reference Count], [Bible Reference Count] )
+		formatString: 0.0%
+		displayFolder: Bible\Testament Split
+		lineageTag: 77e17c4f-3c24-42bb-b5ca-a44743d2fbba
+
+	/// Book with the highest reference count in the current filter context.
+	measure 'Most Cited Book' =
+			VAR _ranked =
+			    TOPN (
+			        1,
+			        SUMMARIZE ( 'Fact Bible References', 'Fact Bible References'[Book], "Refs", [Bible Reference Count] ),
+			        [Refs], DESC
+			    )
+			RETURN
+			    CONCATENATEX ( _ranked, 'Fact Bible References'[Book], ", " )
+		displayFolder: Bible\Rankings
+		lineageTag: 73c4ae3f-d52d-4e4b-a85c-02669f647528
+
+	measure 'Theme Count' = COUNTROWS ( 'Fact Themes' )
+		formatString: #,0
+		displayFolder: Themes\Counts
+		lineageTag: 24490510-b549-41eb-9c46-e528f1353637
+
+	measure 'Distinct Themes' = DISTINCTCOUNT ( 'Fact Themes'[Theme] )
+		formatString: #,0
+		displayFolder: Themes\Counts
+		lineageTag: 77dc39e4-04cb-40dc-bd7e-b6ce348231c5
+
+	measure 'Sermons with Themes' = DISTINCTCOUNT ( 'Fact Themes'[SermonID] )
+		formatString: #,0
+		displayFolder: Themes\Counts
+		lineageTag: 35a8d19e-7ee5-4f82-9df6-6f9d633146e7
+
+	measure 'Avg Themes per Sermon' = DIVIDE ( [Theme Count], [Sermons with Themes] )
+		formatString: #,0.0
+		displayFolder: Themes\Counts
+		lineageTag: be914609-dc74-47fd-a3c9-ba883769f6b9
+
+	measure 'Avg Theme Confidence' = AVERAGE ( 'Fact Themes'[Confidence] )
+		formatString: 0.00
+		displayFolder: Themes\Quality
+		lineageTag: 799b6812-ed18-4c64-b2e1-d5a06d05850f
+
+	measure 'Most Frequent Theme' =
+			VAR _ranked =
+			    TOPN (
+			        1,
+			        SUMMARIZE ( 'Fact Themes', 'Fact Themes'[Theme], "Hits", [Theme Count] ),
+			        [Hits], DESC
+			    )
+			RETURN
+			    CONCATENATEX ( _ranked, 'Fact Themes'[Theme], ", " )
+		displayFolder: Themes\Rankings
+		lineageTag: 1b203f0c-4a50-4fca-b850-1a7e5641dd93
+
+	measure 'Ingest Attempts' = COUNTROWS ( 'Fact Feed Ingest Log' )
+		formatString: #,0
+		displayFolder: Feeds\Counts
+		lineageTag: 7b266073-0eb8-4c83-9f9a-d8cb724d4b21
+
+	measure 'Ingest Successes' = CALCULATE ( [Ingest Attempts], 'Fact Feed Ingest Log'[Status] = "success" )
+		formatString: #,0
+		displayFolder: Feeds\Counts
+		lineageTag: 48759f35-636b-4699-a5d0-a84d601a6fef
+
+	measure 'Ingest Failures' = CALCULATE ( [Ingest Attempts], 'Fact Feed Ingest Log'[Status] <> "success" )
+		formatString: #,0
+		displayFolder: Feeds\Counts
+		lineageTag: 22412c84-9441-4d1e-a045-247594be22e1
+
+	measure 'Ingest Success Rate' = DIVIDE ( [Ingest Successes], [Ingest Attempts] )
+		formatString: 0.0%
+		displayFolder: Feeds\Health
+		lineageTag: 1cf9d8e3-a675-4605-b8d7-ef4f82c972cb
+
+	measure 'Sermons Added (Log)' = SUM ( 'Fact Feed Ingest Log'[SermonsAdded] )
+		formatString: #,0
+		displayFolder: Feeds\Volume
+		lineageTag: 8591572a-e951-4eda-b2f9-6e5104e42db9
+
+	measure 'Sermons Found (Log)' = SUM ( 'Fact Feed Ingest Log'[SermonsFound] )
+		formatString: #,0
+		displayFolder: Feeds\Volume
+		lineageTag: bc020758-fdb9-4ba9-8c7a-4c7c5ca4ecf0
+
+	measure 'Bible Refs Added (Log)' = SUM ( 'Fact Feed Ingest Log'[BibleRefsAdded] )
+		formatString: #,0
+		displayFolder: Feeds\Volume
+		lineageTag: 1313a991-8a55-478c-9ec2-9f679f70fd2d
+
+	measure 'Themes Added (Log)' = SUM ( 'Fact Feed Ingest Log'[ThemesAdded] )
+		formatString: #,0
+		displayFolder: Feeds\Volume
+		lineageTag: 0541fee0-8866-4c22-943f-f068ad6722aa
+
+	measure 'Avg Ingest Duration (s)' = DIVIDE ( AVERAGE ( 'Fact Feed Ingest Log'[DurationMs] ), 1000 )
+		formatString: #,0.0
+		displayFolder: Feeds\Health
+		lineageTag: ac5bfcc0-348d-42e3-9833-ebe3a23b6d68
+
+	measure 'Total Ingest Duration (min)' = DIVIDE ( SUM ( 'Fact Feed Ingest Log'[DurationMs] ), 60000 )
+		formatString: #,0.0
+		displayFolder: Feeds\Health
+		lineageTag: 7ac9bff5-6717-4c61-b7b1-d8c94630cc2a
+
+	measure 'Feeds With Errors' = CALCULATE ( DISTINCTCOUNT ( 'Fact Feed Ingest Log'[FeedURL] ), 'Fact Feed Ingest Log'[Status] <> "success" )
+		formatString: #,0
+		displayFolder: Feeds\Health
+		lineageTag: f3089125-ab5b-4c36-9871-9a1ebf21f3e7
+
+	measure 'Run Count' = COUNTROWS ( 'Fact Ingestion Runs' )
+		formatString: #,0
+		displayFolder: Runs\Runs
+		lineageTag: fd6e761b-a69a-4b76-81df-385fe60c32e9
+
+	measure 'Feeds Processed (Total)' = SUM ( 'Fact Ingestion Runs'[FeedsProcessed] )
+		formatString: #,0
+		displayFolder: Runs\Runs
+		lineageTag: fbdb1801-68f5-4107-8430-48272712b7e3
+
+	measure 'Sermons Added (Runs)' = SUM ( 'Fact Ingestion Runs'[SermonsAdded] )
+		formatString: #,0
+		displayFolder: Runs\Runs
+		lineageTag: 1c5266a9-ab41-43c0-b453-a2c75ac3ce8e
+
+	measure 'Run Error Count' = SUM ( 'Fact Ingestion Runs'[Errors] )
+		formatString: #,0
+		displayFolder: Runs\Runs
+		lineageTag: 53b49bf7-ace9-4f7e-b634-6cf5f11ae4b2
+
+	measure 'Last Run' = MAX ( 'Fact Ingestion Runs'[StartedAt] )
+		formatString: General Date
+		displayFolder: Runs\Runs
+		lineageTag: cd6243fb-eeed-476c-88ec-fc8b7d2d1d43
+
+	measure 'Avg Run Duration (min)' =
+			AVERAGEX (
+			    FILTER ( 'Fact Ingestion Runs', NOT ( ISBLANK ( 'Fact Ingestion Runs'[FinishedAt] ) ) ),
+			    DATEDIFF ( 'Fact Ingestion Runs'[StartedAt], 'Fact Ingestion Runs'[FinishedAt], SECOND ) / 60
+			)
+		formatString: #,0.0
+		displayFolder: Runs\Runs
+		lineageTag: ca668239-3201-442d-ba1e-142fe1db9c03
+
+	/// Average sermons per preacher in the current filter context.
+	measure 'Sermons per Preacher' = DIVIDE ( [Sermon Count], [Distinct Preachers] )
+		formatString: #,0.0
+		displayFolder: Sermons\Counts
+		lineageTag: 5498cafa-62c2-4c8b-ab79-81ba40ac3c7c
+
+	/// Preacher with the highest sermon count in the current filter context.
+	measure 'Top Preacher' =
+			VAR _ranked =
+			    TOPN (
+			        1,
+			        SUMMARIZE ( 'Fact Sermons', 'Fact Sermons'[Preacher], "Hits", [Sermon Count] ),
+			        [Hits], DESC
+			    )
+			RETURN
+			    CONCATENATEX ( _ranked, 'Fact Sermons'[Preacher], ", " )
+		displayFolder: Sermons\Rankings
+		lineageTag: e1f56a22-cb11-4848-9324-4115e1c7201b
+
+	/// Days since the most recent sermon in the current filter context. Use against a Church row context to flag dormant churches.
+	measure 'Days Since Latest Sermon' =
+			VAR _latest = MAX ( 'Fact Sermons'[SermonDate] )
+			VAR _today = MAX ( 'Dim Date'[Date] )
+			RETURN
+			    IF ( ISBLANK ( _latest ), BLANK (), DATEDIFF ( _latest, _today, DAY ) )
+		formatString: #,0
+		displayFolder: Sermons\Dates
+		lineageTag: da5de488-7674-4b27-9d48-b2dc4c4c02d8
+
+	/// Share of sermons that have at least one Bible reference extracted. Data-quality KPI.
+	measure '% Sermons with Bible Refs' = DIVIDE ( [Sermons with Bible Refs], [Sermon Count] )
+		formatString: 0.0%
+		displayFolder: Sermons\Quality
+		lineageTag: 5c28da87-47ae-49ff-8b96-5a76d2474015
+
+	/// Share of sermons that have at least one theme tagged. Data-quality KPI.
+	measure '% Sermons with Themes' = DIVIDE ( [Sermons with Themes], [Sermon Count] )
+		formatString: 0.0%
+		displayFolder: Sermons\Quality
+		lineageTag: 7731acbf-54cc-45c3-93b0-df4d7976e2f5
+
+	/// Sum of verses cited (uses VerseEnd - VerseStart + 1, treating blanks as a single verse).
+	measure 'Verse Reference Count' =
+			SUMX (
+			    'Fact Bible References',
+			    VAR _start = 'Fact Bible References'[VerseStart]
+			    VAR _end = COALESCE ( 'Fact Bible References'[VerseEnd], _start )
+			    RETURN
+			        IF ( ISBLANK ( _start ), 1, _end - _start + 1 )
+			)
+		formatString: #,0
+		displayFolder: Bible\Counts
+		lineageTag: edd02c14-cfda-4560-8f24-a8b79a60d619
+
+	/// Book + Chapter with the highest reference count in the current filter context.
+	measure 'Most Cited Passage' =
+			VAR _ranked =
+			    TOPN (
+			        1,
+			        SUMMARIZE ( 'Fact Bible References', 'Fact Bible References'[Book], 'Fact Bible References'[Chapter], "Refs", [Bible Reference Count] ),
+			        [Refs], DESC
+			    )
+			RETURN
+			    CONCATENATEX ( _ranked, 'Fact Bible References'[Book] & " " & FORMAT ( 'Fact Bible References'[Chapter], "0" ), ", " )
+		displayFolder: Bible\Rankings
+		lineageTag: d5269b7e-b85b-4297-97f4-3334d18fef66
+
+	/// Confidence-weighted theme tally; matches the dashboard's "top themes" ranking which sums confidence rather than counting rows.
+	measure 'Theme Weighted Score' = SUM ( 'Fact Themes'[Confidence] )
+		formatString: #,0.00
+		displayFolder: Themes\Quality
+		lineageTag: e1220e80-9808-4549-b84a-84dc35df4372
+
+	measure 'Persons at Postcode' = SUM ( 'Fact Postcode Religion'[Persons] )
+		formatString: #,0
+		displayFolder: Demographics\Population
+		lineageTag: 9b9b6b20-0100-4e6f-83a2-aab1001a0100
+
+	/// Total Census persons in the postcode who stated a religion
+	/// (excludes "no religion", "secular beliefs", "not stated").
+	/// Use this as the denominator for denominational share measures.
+	measure 'Persons With Stated Religion' =
+			CALCULATE (
+			    [Persons at Postcode],
+			    NOT ( 'Fact Postcode Religion'[ReligionCode] IN {
+			        "sb_osb_nra_nr", "sb_osb_nra_sb", "sb_osb_nra_osb",
+			        "religious_affiliation_ns"
+			    } )
+			)
+		formatString: #,0
+		displayFolder: Demographics\Population
+		lineageTag: 9b9b6b20-0101-4e6f-83a2-aab1001a0101
+
+	measure 'Christian Persons at Postcode' =
+			CALCULATE (
+			    [Persons at Postcode],
+			    LEFT ( 'Fact Postcode Religion'[ReligionCode], 12 ) = "christianity" ||
+			    LEFT ( 'Fact Postcode Religion'[ReligionCode], 11 ) = "christinty_" ||
+			    LEFT ( 'Fact Postcode Religion'[ReligionCode], 10 ) = "christnty_"
+			)
+		formatString: #,0
+		displayFolder: Demographics\Population
+		lineageTag: 9b9b6b20-0102-4e6f-83a2-aab1001a0102
+
+	measure 'Christian Share' =
+			DIVIDE ( [Christian Persons at Postcode], [Persons With Stated Religion] )
+		formatString: 0.0%
+		displayFolder: Demographics\Population
+		lineageTag: 9b9b6b20-0103-4e6f-83a2-aab1001a0103
+
+	measure 'No Religion Share' =
+			DIVIDE (
+			    CALCULATE (
+			        [Persons at Postcode],
+			        'Fact Postcode Religion'[ReligionCode] = "sb_osb_nra_nr"
+			    ),
+			    [Persons at Postcode]
+			)
+		formatString: 0.0%
+		displayFolder: Demographics\Population
+		lineageTag: 9b9b6b20-0104-4e6f-83a2-aab1001a0104
+
+	/// Average share of stated-religion residents in each church's
+	/// postcode whose affiliation matches the church's inferred
+	/// denomination. Only defined for the ~5k churches with a mappable
+	/// denomination and a postcode with Census coverage.
+	measure 'Avg Denom Alignment %' = AVERAGE ( 'Fact Church Alignment'[AlignmentPct] )
+		formatString: 0.0%
+		displayFolder: Demographics\Alignment
+		lineageTag: 9b9b6b20-0105-4e6f-83a2-aab1001a0105
+
+	measure 'Median Denom Alignment %' = MEDIAN ( 'Fact Church Alignment'[AlignmentPct] )
+		formatString: 0.0%
+		displayFolder: Demographics\Alignment
+		lineageTag: 9b9b6b20-0106-4e6f-83a2-aab1001a0106
+
+	measure 'Churches With Alignment' = COUNTROWS ( 'Fact Church Alignment' )
+		formatString: #,0
+		displayFolder: Demographics\Alignment
+		lineageTag: 9b9b6b20-0107-4e6f-83a2-aab1001a0107
+
+	/// Persons speaking English only at home as a share of the
+	/// postcode's total language-reporting population.
+	measure 'English-Only Share' =
+			DIVIDE (
+			    CALCULATE (
+			        SUM ( 'Fact Postcode Language'[Persons] ),
+			        'Fact Postcode Language'[LanguageCode] = "pseo"
+			    ),
+			    SUM ( 'Fact Postcode Language'[Persons] )
+			)
+		formatString: 0.0%
+		displayFolder: Demographics\Language
+		lineageTag: 9b9b6b20-0108-4e6f-83a2-aab1001a0108
+
+	column _
+		dataType: string
+		isHidden
+		lineageTag: 131f6ece-d7e4-4a68-b14f-cf332bfe21b4
+		sourceColumn: [_]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("_", "")
+

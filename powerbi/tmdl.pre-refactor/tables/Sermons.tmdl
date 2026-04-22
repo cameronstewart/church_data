@@ -1,0 +1,114 @@
+/// Sermon fact table
+table Sermons
+	lineageTag: 09fe45a0-da9b-4800-b664-51717196d90e
+
+	column SermonID
+		dataType: int64
+		isHidden
+		lineageTag: 2460c1cd-c11b-4197-821d-338ace6547d2
+		summarizeBy: none
+		sourceColumn: id
+
+	column ChurchID
+		dataType: int64
+		isHidden
+		lineageTag: cad61aa4-e9e6-4588-9009-d85bb50c5b12
+		summarizeBy: none
+		sourceColumn: church_id
+
+	column Title
+		dataType: string
+		lineageTag: c7234808-3dbf-4268-b60b-55b13f4842a2
+		sourceColumn: title
+
+	column Author
+		dataType: string
+		lineageTag: 4442423b-ad72-4443-9be0-cf95b55ffdb9
+		sourceColumn: author
+
+	column Preacher
+		dataType: string
+		lineageTag: b859e202-e657-44ad-a90a-80706b409c5b
+		sourceColumn: preacher
+
+	column Summary
+		dataType: string
+		lineageTag: d30ef2f4-cd62-488d-a390-3157ca3a1460
+		sourceColumn: summary
+
+	column SermonDate
+		dataType: dateTime
+		lineageTag: 2e27b75e-6de7-40a5-a65b-6e5f56a54b03
+		sourceColumn: sermon_date
+
+	column PublishedAt
+		dataType: dateTime
+		lineageTag: d0c6a8b5-daf0-46ba-acf5-8521253ab649
+		sourceColumn: published_at
+
+	column AudioURL
+		dataType: string
+		lineageTag: 627bbfc0-6e9c-4b6b-87f9-a021d9890b50
+		dataCategory: WebUrl
+		sourceColumn: audio_url
+
+	column DurationSeconds
+		dataType: int64
+		formatString: #,0
+		lineageTag: dd774783-74ec-4c2c-9c3e-d07f1ff028ed
+		summarizeBy: sum
+		sourceColumn: duration_seconds
+
+	column GUID
+		dataType: string
+		isHidden
+		lineageTag: cf51b3e6-4196-45f7-879a-5026a4816f0a
+		sourceColumn: guid
+
+	column SourceLink
+		dataType: string
+		lineageTag: c2c5c5fb-99b0-452f-b905-5fcb00c7d139
+		dataCategory: WebUrl
+		sourceColumn: source_link
+
+	column SeriesName
+		dataType: string
+		lineageTag: 9ebbf148-de88-4769-8116-d02022cc888a
+		sourceColumn: series_name
+
+	column EpisodeNumber
+		dataType: int64
+		lineageTag: 51720ce2-e4f2-4abc-adb5-3abaa9f0fe72
+		summarizeBy: none
+		sourceColumn: episode_number
+
+	column ImageURL
+		dataType: string
+		lineageTag: 4c06fb91-4d3f-4462-aadb-6416be304c7b
+		dataCategory: ImageUrl
+		sourceColumn: image_url
+
+	column Keywords
+		dataType: string
+		lineageTag: 2e2ef230-8963-45c1-86c6-6cf79140daaf
+		sourceColumn: keywords
+
+	column TranscriptURL
+		dataType: string
+		lineageTag: 80d99ad5-b2a9-4206-92bf-a66dec56be60
+		dataCategory: WebUrl
+		sourceColumn: transcript_url
+
+	column CreatedAt
+		dataType: dateTime
+		lineageTag: e639fef3-edb5-4a52-8d18-a0790e3a1fa0
+		sourceColumn: created_at
+
+	partition Sermons = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=E:\CodeProjects\church_data\data\church_data.db;", "SELECT id, church_id, title, author, preacher, summary, sermon_date, substr(published_at, 1, 19) AS published_at, audio_url, duration_seconds, guid, source_link, series_name, episode_number, image_url, keywords, transcript_url, created_at FROM sermons")
+				in
+				    Source
+

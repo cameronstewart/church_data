@@ -1,0 +1,61 @@
+/// Bible references extracted from sermons
+table 'Fact Bible References'
+	lineageTag: bd64cebd-e651-4e1c-bd39-aa4a347cfbb0
+
+	column BibleRefID
+		dataType: int64
+		isHidden
+		lineageTag: ec8243ee-240f-40e5-9220-c35362400b9a
+		summarizeBy: none
+		sourceColumn: id
+
+	column SermonID
+		dataType: int64
+		isHidden
+		lineageTag: 607a3101-1636-40e6-aa26-60ba195263e4
+		summarizeBy: none
+		sourceColumn: sermon_id
+
+	column Book
+		dataType: string
+		lineageTag: c5ebe965-b3cb-4a75-9564-99e633509018
+		sourceColumn: book
+
+	column Chapter
+		dataType: int64
+		lineageTag: 77edf7a2-62b8-4e61-ae5d-eca8606b57be
+		summarizeBy: none
+		sourceColumn: chapter
+
+	column VerseStart
+		dataType: int64
+		lineageTag: 4521af3b-dd1b-4047-b85d-dcaccbb2f95c
+		summarizeBy: none
+		sourceColumn: verse_start
+
+	column VerseEnd
+		dataType: int64
+		lineageTag: fafd2f18-2fe6-4d6c-ba3d-a58c700a9f09
+		summarizeBy: none
+		sourceColumn: verse_end
+
+	column ReferenceText
+		dataType: string
+		lineageTag: 6b23fd9d-ec32-44a5-af7e-e8239e046c92
+		sourceColumn: reference_text
+
+	column Confidence
+		dataType: double
+		formatString: 0.00
+		lineageTag: 569d391c-130a-4e8d-bcbc-a912b84ce3b0
+		summarizeBy: none
+		sourceColumn: confidence
+
+	partition BibleReferences = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=E:\CodeProjects\church_data\data\church_data.db;", "SELECT id, sermon_id, book, chapter, verse_start, verse_end, reference_text, confidence FROM bible_references")
+				in
+				    Source
+

@@ -1,0 +1,7 @@
+ABN,AIS_Year,Charity_Size,Reporting_Period_Start,Reporting_Period_End,Total_Gross_Income,Total_Revenue,Donations_and_Bequests,Revenue_from_Government_Grants,Total_Expenses,Employee_Expenses,Net_Assets_Liabilities,Staff_Full_Time,Staff_Part_Time,Staff_Casual,Staff_Volunteers,Operates_in_ACT,Operates_in_NSW,Operates_in_NT,Operates_in_QLD,Operates_in_SA,Operates_in_TAS,Operates_in_VIC,Operates_in_WA,Main_Activity,Financial_Report_Type
+12345678901,2023,Medium,2022-07-01,2023-06-30,"850,000","840,500","420,000","120,000","790,300","480,000","210,000",3,4,2,60,N,Y,N,N,N,N,N,N,Religious activities,Special purpose
+32345678903,2023,Small,2022-07-01,2023-06-30,,,,,,,,0,1,0,25,N,N,N,N,N,Y,N,N,Religious activities,
+52345678905,2023,Small,2022-07-01,2023-06-30,,,,,,,,0,0,0,12,N,N,N,N,N,N,Y,N,Religious activities,
+62345678906,2023,Large,2022-07-01,2023-06-30,"3,800,000","3,750,000","1,900,000","600,000","3,510,000","2,100,000","1,450,000",12,8,5,180,N,N,N,N,N,N,N,Y,Religious activities,General purpose
+,2023,Medium,2022-07-01,2023-06-30,100000,100000,,,,,,,,,,,,,,,,,,Religious activities,
+11111111111,,Small,2022-07-01,2023-06-30,,,,,,,,0,0,0,10,N,N,N,N,N,N,N,N,Religious activities,

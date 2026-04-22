@@ -1,0 +1,38 @@
+/// Themes tagged to sermons
+table Themes
+	lineageTag: b3298bae-e8b3-4b2a-82c5-8b6185539b8b
+
+	column ThemeID
+		dataType: int64
+		isHidden
+		lineageTag: 37fa9715-8e0b-4987-90a3-d5ab39a4990a
+		summarizeBy: none
+		sourceColumn: id
+
+	column SermonID
+		dataType: int64
+		isHidden
+		lineageTag: e1076e33-3241-4d6f-bb31-6885428473b8
+		summarizeBy: none
+		sourceColumn: sermon_id
+
+	column Theme
+		dataType: string
+		lineageTag: 5d512ff8-a57c-4881-9408-177312f2f51b
+		sourceColumn: theme
+
+	column Confidence
+		dataType: double
+		formatString: 0.00
+		lineageTag: c30ae167-c7c1-466b-b5e7-26e9f717c9f1
+		summarizeBy: none
+		sourceColumn: confidence
+
+	partition Themes = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=E:\CodeProjects\church_data\data\church_data.db;", "SELECT id, sermon_id, theme, confidence FROM themes")
+				in
+				    Source
+

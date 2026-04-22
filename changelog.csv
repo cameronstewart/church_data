@@ -1,0 +1,195 @@
+date,type,description
+2026-04-22,fixed,"crawl-focused and extract-sites now return 0 on per-site/per-domain errors (timeouts, 4xx, anti-bot blocks, malformed HTML). Previously returned exit 2 which caused run-pipeline to abort the whole chain if any single site errored. Only catastrophic failures (missing dependency, DB unavailable) stay as non-zero exits"
+2026-04-22,added,"run-pipeline CLI chains crawl-focused -> extract-sites -> ingest-site-links -> resolve-site-feeds -> ingest-site-feeds -> ingest-site-youtube (-> optional fetch-transcripts) as subprocesses. --skip-crawl / --skip-youtube / --fetch-transcripts flags for granular reruns. Fails fast on any non-zero exit"
+2026-04-22,added,"resolve-site-feeds CLI walks site_links and resolves each kind to a real feed URL: YouTube via resolve_channel_id -> Atom URL, Apple Podcasts via iTunes /lookup?id=N -> feedUrl, Spotify marked unresolvable. Adds 4 columns to site_links (resolved_feed_url, resolved_at, resolve_status, resolve_error)"
+2026-04-22,added,"ingest-site-feeds CLI fetches every resolved_feed_url, parses via rss.parse_feed_source, upserts into sermons with inline bible_references + themes extraction. 563 sermons ingested across 4 podcast feeds on first run"
+2026-04-22,added,"ingest-site-youtube CLI + new ingest/youtube_channel.py module. Enumerates channel videos via yt-dlp (extract_flat='in_playlist', no download) and upserts one sermon per video with GUID prefix yt:<video_id>. Replaces the dead YouTube /feeds/videos.xml endpoint"
+2026-04-22,added,"fetch_video_metadata() in ingest/youtube_channel.py uses yt-dlp android player_client to bypass YouTube's bot detection and fetch upload_date + duration per video. ingest-site-youtube enriches dates inline per new sermon (--no-enrich-dates to skip). New backfill-youtube-dates CLI fills sermon_date for already-ingested NULL-date rows"
+2026-04-22,fixed,"YouTube /feeds/videos.xml?channel_id=... returns 404 site-wide (confirmed against Rick Beato, NASA, TED). Documented as known limitation; ingest-site-youtube uses yt-dlp instead"
+2026-04-22,fixed,"RSS classifier false-positives: post_process.classify_link_kind was treating rss.png (image) and validator.w3.org/feed/check.cgi as RSS feeds. Added image-extension + non-feed-host denylists before the hint match. gracepoint feeds.json dropped 3 -> 1"
+2026-04-22,added,"New site_links table (PK domain+kind+target) catalogues discovered YouTube/podcast/RSS URLs per church with source_count and a curation status (discovered/accepted/rejected/imported). UPSERT preserves status across re-extracts"
+2026-04-22,added,"church-data ingest-site-links CLI reads processed/{domain}/{youtube,podcasts,feeds}.json and upserts into site_links; 112 distinct rows across 30 churches on first run"
+2026-04-22,added,"extract.extract_links_html() parses raw HTML siblings (<a href>, <iframe src>, bare URLs/emails) so extractor no longer misses social/YouTube/iframe links that crawl4ai's markdown generator strips. Lifts feed candidates from 3 to 253 across 66 domains"
+2026-04-22,fixed,"post_process.extract_domain merges HTML-sourced and markdown-sourced links per page, deduped by (scheme, target); only reads the .html sibling when present (i.e. crawls run with --keep-raw)"
+2026-04-22,added,"crawl-focused grew --name-contains TOKEN (repeatable, case-insensitive, OR across tokens); matches either churches.name or churches.website. db.get_sites_needing_crawl() accepts name_contains: list[str] | None. Use to narrow a --limit sweep to likely-church sites (e.g. --name-contains church --name-contains parish)"
+2026-04-22,added,"probe-dns now writes per-probe JSON snapshots to data/webs/raw/{domain}/ping/{YYYY-MM-DDTHHMM}.json alongside the DB upsert; --no-write-raw opts out, --raw-out overrides the root; snapshot mirrors the site_dns row payload"
+2026-04-22,added,"extract-sites writes data/webs/processed/{domain}/summary.json per domain — consolidated view across churches, site_crawls, site_dns, site_extracts plus the on-disk crawl.json (feeds_found, provenance counts); single JSON answers 'what do we know about this site?' without touching the DB"
+2026-04-22,added,"crawl/summary.py module: build_domain_summary(), write_domain_summary() — LEFT-JOIN-style aggregator that tolerates missing rows per table"
+2026-04-22,changed,"_save_provenance now follows sitemap-index children too — every top-level sitemap plus every <loc> in a sitemap-index file is saved as sitemap_NN.xml; WordPress/Yoast multi-sitemap layouts (post-sitemap.xml, page-sitemap.xml, tag-sitemap.xml) now preserved in full"
+2026-04-22,added,"YAML front matter on cleaned-markdown output from extract-sites: url, title, category, source, word_count (plus published_date/author/hero_image when extracted). Reuses existing extract._yaml_block() canonical ordering. Downstream tooling (dashboard/topic models/hand review) reads metadata without re-parsing the body"
+2026-04-22,changed,"crawl output split into raw/ + processed/: crawl-sites and crawl-focused now write to data/webs/raw/{domain}/ (was data/webs/{domain}/); extract-sites reads from data/webs/raw/{domain}/ and writes to data/webs/processed/{domain}/ (was data/webs/{domain}/extracts/); CLAUDE.md + tests updated; 253 tests passing"
+2026-04-22,added,"church-data extract-sites CLI: post-processes data/webs/raw/{domain}/ into data/webs/processed/{domain}/ — strips leading nav, classifies every link (youtube/podcast/social/rss/pdf/email/phone/web), writes articles.jsonl, links.jsonl, emails/phones/socials/podcasts/feeds/youtube/external_domains.json, cleaned-markdown mirror; raw crawl output untouched; rerun is idempotent"
+2026-04-22,added,"site_extracts SQLite table (PK website) with per-domain counts: n_pages, n_words, n_links, n_internal, n_external, n_emails, n_phones, n_socials, n_youtube_links, n_podcast_links, n_rss_links, n_pdf_links, n_nav_items, extracted_at"
+2026-04-22,added,"crawl/post_process.py: classify_link_kind (youtube/podcast/social/rss/pdf/email/phone/web), strip_navigation with link-only-block + main-menu-heading detection, extract_domain() runner, upsert_extract DB helper"
+2026-04-22,added,"tests/test_post_process.py: 11 tests covering link classifier across all kinds (including relative-path PDF + feed hints), leading-nav strip, end-to-end extract of a fake 3-page domain, idempotent rerun, site_extracts upsert round-trip"
+2026-04-21,added,"church-data fetch-transcripts CLI subcommand: downloads YouTube captions for sermons via yt-dlp in subtitle-only mode (skip_download=True + writesubtitles + writeautomaticsub); no video download; prefers manually uploaded subs over auto-generated and en-AU/en-GB/en-US/en over other languages; flags --church-id --limit --force --sleep --dry-run"
+2026-04-21,added,"sermon_transcripts SQLite table (UNIQUE on sermon_id so --force UPSERTS): sermon_id FK, video_id, language, source (yt-dlp-manual|yt-dlp-auto), status (success|no_captions|unavailable|error), text, segments_json, error_detail, fetched_at; indexes on status and video_id"
+2026-04-21,added,"ingest/youtube_transcript.py: extract_video_id() for watch/youtu.be/embed/v/shorts/live URLs across main and nocookie hosts, parse_srt() and parse_vtt() in-repo parsers, _pick_subtitle_file() ranking by manual-over-auto and language preference, fetch_transcript() returning TranscriptResult dataclass with unavailable vs error classification"
+2026-04-21,added,"db.py helpers: get_sermons_needing_transcripts() plans backfill (YouTube-linked sermons without a transcript row, newest-first), upsert_sermon_transcript() via ON CONFLICT(sermon_id) DO UPDATE for --force refresh semantics"
+2026-04-21,added,"yt-dlp>=2025.1.15 added to pyproject.toml base dependencies (pulled into uv sync)"
+2026-04-21,note,"fetch-transcripts uses yt-dlp rather than Data API v3 captions.download (which requires OAuth + video ownership) and rather than youtube-transcript-api (yt-dlp more resilient to YouTube endpoint churn); default --sleep 1.0s throttles timedtext endpoint"
+2026-04-21,changed,"crawl output layout: unified data/webs/{domain}/ for crawl-sites and crawl-focused, crawl.json replaces _meta.json, crawl-history.jsonl appended per run, provenance/{YYYY-MM-DDTHHMM}/ replaces _raw/ for robots/llms/sitemap, raw HTML is a sibling of .md, www. stripped from domain, url_to_filename apex returns index; CLAUDE.md documents the new layout; 242 tests passing"
+2026-04-21,added,"church-data yt-stats CLI subcommand: refreshes YouTube engagement stats (subscriber/view/video counts) for churches whose rss_feed_url is a YouTube Atom feed; calls Data API v3 channels.list in batches of 50 IDs per call (1 quota unit each; 10,000/day free tier); flags --limit --since-hours --channel-id --church-id --dry-run"
+2026-04-21,added,"youtube_channel_stats SQLite table (time-series, UNIQUE on channel_id+fetched_at): channel_id, church_id, title, description, custom_url, country, published_at, subscriber_count, view_count, video_count, hidden_subscriber_count, fetched_at; 3 indexes"
+2026-04-21,added,"discovery/youtube.py: ChannelStats dataclass, channel_id_from_feed_url(), fetch_channel_stats() with batching/dedup/hidden-sub handling, _parse_channel_item() response parser"
+2026-04-21,added,"db.py helpers: get_youtube_channels_for_stats() plans refresh (never-fetched + stale-past-window, oldest-first), insert_youtube_channel_stats() persists snapshots via INSERT OR IGNORE on UNIQUE(channel_id, fetched_at)"
+2026-04-21,added,"config.YOUTUBE_API_KEY: reads YOUTUBE_API_KEY or CHURCH_DATA_YOUTUBE_API_KEY env var; unset by default; yt-stats command exits cleanly with instructive error when no key is configured"
+2026-04-21,added,"tests/test_youtube_stats.py: 19 tests covering feed-URL parsing, response parsing (incl. hidden-subscriber edge case), batching at 50 IDs, input dedup, non-UC-id skipping, error-handling paths (transport errors, HTTP 4xx), missing-API-key guard, and DB round-trip (table creation, insert, plan-selection for stale/never-fetched/non-YT rows)"
+2026-04-21,note,"yt-stats quota math: channels.list costs 1 unit per call regardless of batch size up to 50; AU churches with a YouTube feed number in the low thousands so a full daily refresh uses ~50-100 units/day against the 10,000-unit free daily cap"
+2026-04-21,note,"yt-stats is time-series by design: one row per (channel_id, fetched_at) not a single latest-stats row, to support subscriber/view/video-count trajectories and growth-velocity analytics"
+2026-04-21,added,"docs/data-sources-candidates.md: per-source assessment of six external data candidates for engagement / attendance signal (YouTube Data API stats extension, ACARA My School enrolment linkage, denomination-published statistics, NCLS survey data public + licensed, Wayback Machine / Common Crawl historical signal, Microsoft AU Building Footprints for seat-capacity denominator); each covers access, licensing, current repo state, effort estimate, and recommended sequencing"
+2026-04-21,note,"Ranking of external data candidates (highest fit first): YouTube engagement stats > ACARA school linkage > Sydney Anglican statistics scraper > NCLS public aggregates > Wayback CDX integration > Microsoft AU Building Footprints. YouTube + ACARA are the only free-and-unique signals with zero licensing blockers and low engineering cost"
+2026-04-21,note,"NCLS participant-level and micro-data access require a formal research agreement; 2026 wave is recruiting participant churches now, making timing favourable to open dialogue with NCLS Research"
+2026-04-21,added,"docs/pew-methodology-review.md: insights memo comparing Pew Research 'Digital Pulpit' 2021 sermon-analysis pipeline to this project, covering transferable ideas (stratified sampling, per-stage labelled holdouts, DistilBERT topic classifier, bias statement) and AU-specific divergences (ACNC in place of InfoGroup; Migrant Pentecostal replaces Historically Black Protestant; Evangelical/Mainline split at Anglican diocese level)"
+2026-04-21,added,"data/seeds/denomination_traditions.yml: maps 60 denomination labels from denominations.yml + feeds.yml to 17 AU-adapted traditions (Catholic, Eastern Catholic, Orthodox, Anglican, Evangelical Anglican, Mainline Protestant, Evangelical Reformed, Baptist, Pentecostal, Migrant Pentecostal, Migrant Protestant, Restorationist, Adventist, Holiness, Anabaptist, Non-denominational/Independent, Unclassifiable) with (denomination, diocese) override reassigning Sydney Anglican to Evangelical Anglican"
+2026-04-21,added,"docs/phase-2-methodology-checklist.md: 8-section decision log for Phase 2 (sampling, transcription, validity filter, church-ACNC matching, topic classification, validation, bias acknowledgement, kick-off gating), each item citing the Pew precedent and recommended AU choice"
+2026-04-21,note,"Pew methodology review is documentation + seed only; no DB schema change and no edit to denominations.yml. Wiring a tradition column onto churches is a deliberate follow-up item, out of scope for the review"
+2026-04-21,added,"Streamlit dashboard 'Trends' tab visualising the AIS 2013-2023 backfill: charity count, gross income trajectory, income composition (donations/government grants/other), size mix (Small/Medium/Large/Extra Large), paid staff and volunteers; denomination + state slicers; KPI band with YoY deltas"
+2026-04-21,added,"load_ais_trends() loader in dashboard/app.py joining acnc_ais + churches + v_church_denomination; 54,512 of 151,715 charity-year rows (~36%) get a denomination via the inferred view (vs 33 via churches.denomination alone)"
+2026-04-21,fixed,"AIS loader government_grants column was NULL for 2017-2023: ACNC renamed header from 'Government_grants' to 'revenue from government' in FY2017 and the _GOVT_GRANTS_COLS alias tuple in discovery/acnc_ais.py didn't match; added revenue_from_government alias and re-ran import-ais for 2017-2023 (100,440 rows updated)"
+2026-04-21,fixed,"Three rogue staff cells nulled in acnc_ais source data (ABN 90809676898 2015 volunteers=2.2B, ABN 16913115165 2020 PT=5.1M, ABN 95600229475 2023 FT=3.9M); without these nulls aggregate FT staff summed to 4M for 2023 vs plausible 70k"
+2026-04-21,added,"scripts/fetch_acnc_ais.py downloader covering AIS years 2013-2023; prefers CSV resources where data.gov.au publishes them (2019+), falls back to XLSX + openpyxl conversion for 2013-2018 (XLSX-only years); uses curl --retry for flaky data.gov.au reads"
+2026-04-21,added,"ACNC AIS historical backfill: ten additional years (2013-2022) loaded via import-ais --religious-only; acnc_ais grows 15,596 -> 151,715 rows across eleven reporting years (2013 through 2023)"
+2026-04-21,added,"ACNC AIS programs backfill: three additional years (2020-2022) loaded via import-ais-programs --religious-only; acnc_ais_programs grows 24,600 -> 88,299 rows. Programs CSVs only exist from 2020 onward"
+2026-04-21,note,"2013 AIS rows have no financial data (total_gross_income, total_revenue, total_expenses all NULL) -- financial reporting was phased in from FY2014; 2013 rows contribute org metadata only (charity size, operating states, main activity)"
+2026-04-21,added,"Tier 1 biblical datasets: four SQLite tables (bible_cross_refs, rcl_readings, isbe_entries, isbe_entry_refs) and three CLI subcommands (load-cross-refs, load-rcl, load-isbe) for joining sermon Bible references to external corpora"
+2026-04-21,added,"OpenBible.info verse-to-verse cross-references loaded: 344,799 rows (CC-BY 4.0, scrollmapper mirror) with OSIS-to-canonical book mapping (Gen->Genesis, 1Cor->1 Corinthians); supports range targets (Prov 8:22-30)"
+2026-04-21,added,"ISBE 1915 encyclopedia loader targeting internationalstandardbible.com (public domain); resume-aware fetcher walks A-Z letter indexes, parses single-h1 pages to one entry each, extracts scripture refs into isbe_entry_refs"
+2026-04-21,added,"Vanderbilt RCL readings loader (cycle A/B/C); imports only the four reading citations (First, Psalm, Second, Gospel) as facts -- Collect prayers and Art URLs are (c) CCT and excluded. Vanderbilt blocks automated CSV download; --path required"
+2026-04-21,added,"OSIS_TO_BOOK map and osis_to_book() helper in extract/bible.py covering 66 canonical books; ISBE-style 2-letter abbreviations (Ex/Le/Nu/De/Ru/Ge/Mt/Mk/Lk/Jn) preprocessed before pythonbible so old-style citations parse"
+2026-04-21,changed,"ACNC register refreshed from datadotgov_main_2026-04-19.csv: 17,973 rows matched and updated in-place, 0 new inserts; all 17,753 ACNC-sourced churches now have legal_name populated"
+2026-04-21,added,"ACNC 2023 AIS main CSV (datadotgov_ais23.csv, 36MB) downloaded and loaded via import-ais --year 2023 --religious-only: 15,596 charity-year financial rows in acnc_ais covering income, expenses, staff, volunteers, operating states"
+2026-04-21,added,"ACNC 2023 AIS programs CSV (datadotgov_ais23_programs.csv, 27MB) downloaded and loaded via new import-ais-programs subcommand: 24,600 program rows in acnc_ais_programs with beneficiaries collapsed to semicolon-delimited list and overseas countries preserved"
+2026-04-21,added,"discovery/acnc_ais.py import_ais_programs_csv function and cli.py import-ais-programs subcommand — programs companion CSV previously had a table schema but no loader"
+2026-04-21,added,"ABS Census 2021 GCP short-header DataPack and ASGS Ed.3 correspondences downloaded; G14 religion loaded at POA and SA2 into abs_religion (148,335 cells) and CG_POA_2021_SA2_2021 converted to CSV and loaded into abs_poa_sa2 (5,886 rows)"
+2026-04-21,changed,"discovery/abs.py accepts short-header column suffix _P alongside long-header _Persons, extends grand-total skip list with ABS short codes, and recognises ratio_from_to as the concordance ratio column"
+2026-04-21,note,"G13 language not loaded — the short-header DataPack ships G13 as five cross-tabs (G13A-G13E, language x English proficiency x age) with abbreviated codes that don't fit the wide-to-long religion importer"
+2026-04-21,added,"abs_language populated with 209,715 rows covering 41 languages at POA and SA2 granularity; G13 short-header loader extracts outermost P*_Tot persons totals per language and skips gender splits plus proficiency sub-breakdowns"
+2026-04-21,added,"discovery/abs.py import_language_short_header_csv function; _sniff_short_header_g13 autodetect in import_language_csv routes short-header and long-header G13 CSVs through the same CLI subcommand without new flags"
+2026-04-21,changed,"_load_wide_persons_csv and _iter_persons_cells parametrised on suffix_pattern and skip_names so the wide-to-long engine is reused across ABS DataPack tables with different column conventions"
+2026-04-21,added,"Four SQLite views bridging churches to ABS data: v_church_postcode_religion, v_church_postcode_language, v_church_denomination (inferred from denomination column or AIS 2023 classification), v_church_denom_alignment (ratio of matching-persons to stated-religion-persons at church's postcode)"
+2026-04-21,added,"Dashboard Demographics tab: state/denom filters, church picker, postcode religion and language bar charts with own-denomination highlight, alignment metric, aggregate denominational footprint table"
+2026-04-21,added,"Geography map alignment colouring toggle: dots ramp from light to deep blue with increasing denominational alignment, grey for churches with no inferable denomination"
+2026-04-21,added,"Power BI TMDL additions: Dim Postcode, Fact Postcode Religion, Fact Postcode Language, Fact Church Alignment tables; Dim Churches.Postcode column; four new relationships wiring the star schema; nine measures across Demographics\Population, Alignment, Language folders"
+2026-04-21,changed,"Preacher extraction filter (_looks_like_org) tightened: rejects emails/URLs, all-caps acronyms, lowercase slugs, show-title separators, leading particles, mid-string acronyms; keywords extended with denominational adjectives and common church-name components; 'The Rev.' honorific allowed; 15,985 existing rows nulled in backfill (55,229 to 39,244)"
+2026-04-21,changed,"Demographics tab: No Religion and English only pulled out as KPI tiles (Secular share, English-only share); religion bar chart filters out sb_osb_nra_* codes so affiliations are readable; language bar chart excludes pseo so non-English languages are visible"
+2026-04-21,changed,"Search tab multiselect default changed from all-selected to empty with 'leave empty to include all' label; empty selection now means include all churches"
+2026-04-21,added,"tests/test_db.py: test_init_creates_demographic_views and test_v_church_denom_alignment_computes_ratio (synthetic postcode with Anglican 300, Catholic 200, NoRel 100 validates numerator, denominator excludes NoRel, alignment = 0.6)"
+2026-04-20,added,"churches.legal_name column (nullable TEXT) stores the ACNC-registered legal entity name independently of the display name; idempotent migration backfills legal_name = name for import_source = 'acnc' rows on init_db"
+2026-04-20,changed,"upsert_church now probes both name and legal_name columns with whichever identifiers are supplied, so a seed entry keyed on a display name matches an existing ACNC row whose legal name is the only populated identifier"
+2026-04-20,changed,"discovery/acnc.py writes both name and legal_name = charity name on first insert; on update passes name = None (preserves curated display names) and refreshes legal_name from ACNC; match fallback extended to (name = ? OR legal_name = ?)"
+2026-04-20,added,"data/seeds/feeds.yml - North Coast Church (Balcatta WA, feed.pod.co/sermons-ncc-2) and Grace Community Church (Connolly WA, rss.buzzsprout.com/2031032.rss) with legal_name fields"
+2026-04-20,added,"tests: test_upsert_church_persists_legal_name, test_migration_backfills_legal_name_for_existing_acnc_rows, test_import_acnc_csv_populates_legal_name, test_import_acnc_csv_preserves_curated_display_name, test_import_acnc_csv_matches_existing_by_legal_name"
+2026-04-20,added,"site_crawls table (UNIQUE(website), status pending|success|partial|no_pages|error|skipped, output_dir, pages_crawled/failed, bytes_written, had_sitemap, duration_s, first/last/attempt timestamps) with indexes on status and last_crawled_at"
+2026-04-20,added,"crawl/site.py - project-owned port of the /crawl4ai skill script exposing async crawl_site(base_url, out_dir, *, keep_images, organise, timeout, depth) -> CrawlResult dataclass; lazy import of crawl4ai so non-browser paths work"
+2026-04-20,added,"db.normalise_website plus upsert_site_crawl, get_sites_needing_crawl (stale_days, include_errors, state, denomination, limit) and count_site_crawls helpers"
+2026-04-20,added,"CLI: church-data crawl-sites [--state] [--denomination] [--limit] [--stale-days 30] [--retry-errors] [--concurrency 3] [--site-timeout 900] [--page-timeout 60] [--depth 2] [--out data/crawled] [--dry-run] - delta-aware full-site Markdown crawl"
+2026-04-20,added,"scripts/crawl4ai-site.py - thin CLI wrapper around church_data.crawl.site for the /crawl4ai slash command"
+2026-04-20,added,"tests/test_site_crawler.py (21 tests) - schema, normalise_website, upsert idempotence (preserves first_crawled_at), get_sites_needing_crawl delta/retry/state filtering, CLI --dry-run, markdown helpers"
+2026-04-20,added,"pyproject.toml [project.optional-dependencies] crawl = [crawl4ai>=0.4] so the browser stack stays opt-in"
+2026-04-20,added,"abs_religion and abs_language long-format tables plus abs_poa_sa2 concordance (poa_code, sa2_code, sa2_name, ratio) with geography/code indexes"
+2026-04-20,added,"discovery/abs.py - wide-to-long DataPack loader for G14 (religion) and G13 (language), handling POA/SA2 prefix normalisation and ABS .. / np nullish markers"
+2026-04-20,added,"discovery/abs.py - ASGS POA_2021 -> SA2_2021 correspondence loader with population-weighted ratio preserved"
+2026-04-20,added,"CLI: church-data import-abs --table {religion|language|concordance} --csv PATH [--geography POA|SA2|...] [--dry-run]"
+2026-04-20,added,"tests/test_abs.py (8 tests) with synthetic G14/G13 POA fixtures + concordance fixture; covers wide->long, prefix stripping, idempotency, POA-straddle ratios, and an end-to-end church-postcode-religion join"
+2026-04-20,added,"data/abs/README.md with DataPack download steps and join SQL snippets; data/abs/LICENCE.txt with CC-BY 4.0 attribution"
+2026-04-20,added,"churches.abn and churches.postcode TEXT columns with indexes; db.upsert_church now matches on ABN before name+city"
+2026-04-20,added,"discovery/acnc_ais.py - streaming loader for ACNC Annual Information Statement CSV with defensive column aliasing; upserts acnc_ais on (abn, ais_year)"
+2026-04-20,added,"acnc_ais and acnc_ais_programs tables (composite PK abn+ais_year) for per-year financials, staff counts, operating states, charity size"
+2026-04-20,added,"CLI: church-data import-ais --csv PATH [--year N] [--religious-only] [--dry-run]"
+2026-04-20,added,"tests/test_acnc_ais.py (7) + acnc_ais_sample.csv fixture; two new test_acnc.py cases covering ABN persistence and ABN-based dedup"
+2026-04-20,added,"data/acnc/LICENCE.txt - CC-BY 3.0 AU attribution for ACNC register + AIS data"
+2026-04-20,changed,"Backfilled ABN and postcode for 17,973 existing ACNC-sourced churches (96% ABN coverage, 87% postcode coverage across 18,451 churches)"
+2026-04-19,added,"seeds/denominations.yml - 26 new directory entries covering FIEC, Acts 29, CRCA, Vineyard, Every Nation, INC, Greek/Antiochian/Coptic Orthodox, Christian Brethren, Wesleyan Methodist, Nazarene, CCCAA (running total: 108)"
+2026-04-19,added,"seeds/denominations.yml - 33 further entries covering Eastern Catholic (Maronite/Melkite/Ukrainian/Chaldean/Syro-Malabar), Korean Presbyterian, African Pentecostal (RCCG/Winners/MFM/CAC), Geneva Push, other Orthodox (Russian/Serbian/Macedonian/Romanian/Assyrian), Diocese of the Southern Cross, Congregational, Apostolic/Acts Global, Foursquare, Calvary Chapel, Plymouth Brethren, Free Methodist, Mennonite, Quakers, Church of God (running total: 141)"
+2026-04-19,added,"seeds/denominations.yml - 16 further entries covering additional Pentecostal (CRC Churches International, Revival Fellowship, UPCA, Christian Life Churches, Potter's House) and conservative Presbyterian splinters (PCEA, Free Presbyterian, Reformed Presbyterian, Evangelical Presbyterian) (total directories: 157, 60 distinct denominations)"
+2026-04-19,added,discovery/triage.py - rule-based classifier for unknown feed_type rows with rationale in triage_notes
+2026-04-19,added,discovery/acnc.py - streaming CSV importer for ACNC religious-charity register with state normalisation and metadata_only upsert
+2026-04-19,added,discovery/osm.py - OpenStreetMap Overpass importer per AU state for Christian places of worship with retry/backoff
+2026-04-19,added,discovery/podbean.py - Podbean Christianity category scraper with feed-URL derivation and name-token matching
+2026-04-19,added,youtube.search_youtube_for_church - opt-in YouTube search fallback with scoring and ambiguous-match rejection
+2026-04-19,added,triage_notes and import_source columns on churches - migration-safe
+2026-04-19,added,CLI command triage-unknown with heuristic and revalidate modes
+2026-04-19,added,CLI command import-registry with --source acnc|osm and --discover-feeds
+2026-04-19,added,CLI command backfill-feeds with website/youtube/podbean sources
+2026-04-19,added,60+ new directory entries in denominations.yml - Catholic Lutheran SDA Salvation Army Uniting Anglican non-denom
+2026-04-19,added,Tests - test_triage test_acnc test_osm test_podbean plus YouTube search tests - 118 passing
+2026-04-19,added,Fetch-state columns on churches - last_fetched_at/last_fetched_status/last_sermon_date/etag/last_modified
+2026-04-19,added,In-place migration for church columns via _migrate_church_columns
+2026-04-19,added,IngestFilter dataclass and select_feeds_to_ingest helper for composable ingest filtering
+2026-04-19,added,rss.fetch_feed with HTTP conditional GET (If-None-Match/If-Modified-Since) and 304 handling
+2026-04-19,added,rss.parse_feed_source to parse already-fetched bodies without re-fetching
+2026-04-19,added,CLI flags --full --feed-type --church-id --skip-recent-hours --force --never-fetched --stale-only --limit --dry-run on ingest
+2026-04-19,changed,ingest default now filters to australian_church only and skips feeds successful in last 6h
+2026-04-19,changed,ingest_church writes last_fetched_at/status/sermon_date on every outcome
+2026-04-19,added,Delta ingest run - 150/153 AU feeds successful - 21111 new sermons - 53655 total - 20844 bible refs
+2026-04-19,added,discovery/sitemap.py module with robots.txt Sitemap: parsing sitemap-index recursion and gzip support
+2026-04-19,added,discovery/youtube.py module resolves @handle /channel/UC /c/ /user/ /embed/ to per-channel Atom feed URLs
+2026-04-19,added,Sitemap-first pre-pass in find_feeds_for_site plus YouTube link scan on every fetched page
+2026-04-19,added,Sitemap supplementary candidate source in crawl_directory and crawl_and_discover
+2026-04-19,added,--no-sitemap CLI flag on crawl-directory and crawl-all
+2026-04-19,added,tests/test_sitemap.py tests/test_youtube_discovery.py tests/test_dedup.py and YouTube Atom fixture
+2026-04-19,changed,dedup.normalise_url preserves channel_id v list on youtube.com and youtu.be hosts
+2026-04-19,changed,rss.py falls back to media:content URL and media:thumbnail for YouTube Atom feeds
+2026-04-19,added,Power BI measure Themes[Theme Weighted Score] - sum of confidence aligning with dashboard ranking
+2026-04-19,added,Power BI measure Sermons[Sermons Last 90 Days] - trailing 90-day count
+2026-04-19,added,Power BI measures Sermons[Sermons per Preacher] and Sermons[Top Preacher]
+2026-04-19,added,Power BI measure Sermons[Days Since Latest Sermon] - per-church recency
+2026-04-19,added,Power BI measures Sermons[% Sermons with Bible Refs] and Sermons[% Sermons with Themes] data-quality KPIs
+2026-04-19,added,Power BI measure BibleReferences[Verse Reference Count] using VerseStart/VerseEnd
+2026-04-19,added,Power BI measure BibleReferences[Most Cited Passage] - Book + Chapter ranking
+2026-04-19,added,directory_crawler.py module with broad link extraction and smart filtering (no CSS selectors)
+2026-04-19,added,crawl-directory CLI command for per-denomination directory crawling with state metadata
+2026-04-19,added,crawl-all CLI command to iterate denominations.yml with denomination/state filters
+2026-04-19,added,crawl_state table for resumable directory crawling - tracks processed URLs per directory
+2026-04-19,added,state and js_rendered fields on DirectorySpec dataclass
+2026-04-19,changed,Reorganised denominations.yml with state fields - added VIC/QLD/TAS/ACT Anglican dioceses
+2026-04-19,changed,Sydney Anglican URL corrected from /churches (404) to /livestreams (143 churches)
+2026-04-19,added,Proof of concept - Sydney Anglicans crawl extracts 106 candidate church websites
+2026-04-18,added,powerbi/church_data.bim Tabular semantic model covering full SQLite schema with 8 tables and DimDate
+2026-04-18,added,8 Power BI relationships linking Sermons/BibleReferences/Themes/FeedIngestLog and DimDate
+2026-04-18,added,56 DAX measures across Churches/Sermons/BibleReferences/Themes/FeedIngestLog/IngestionRuns with display folders
+2026-04-18,added,powerbi/tmdl/ folder serialising the model as TMDL for git-friendly diffs
+2026-04-18,added,Expanded iTunes search queries to 45 covering all AU states and denominations
+2026-04-18,added,Expanded denominational directories from 4 to 16 covering VIC/QLD/WA/SA/TAS
+2026-04-18,added,auto_classify.py script for pattern-based feed classification
+2026-04-18,added,Discovered 670 new feeds and classified 82 as Australian churches across 12 denominations
+2026-04-18,added,Geocoded 74 new church locations bringing total to 103 geocoded churches
+2026-04-18,added,Preachers tab with top-30 bar chart and drill-down showing sermons-per-year top-books top-themes church-affiliation and recent-sermons
+2026-04-18,changed,load_themes selects preacher so Preachers tab can build per-preacher theme breakdowns
+2026-04-18,added,Overview tab shows top-preachers and top-series bar charts side by side
+2026-04-18,added,Drill-through sermon list shows preacher/series_name/episode_number columns
+2026-04-18,added,Search tab has preachers multi-select filter and preacher/series columns in results
+2026-04-18,changed,load_bible_refs_with_sermons selects preacher/series_name/episode_number for drill-through
+2026-04-18,added,Title parser extract module for heuristic preacher/series/episode extraction from sermon titles
+2026-04-18,added,Ingest pipeline applies title parser as fallback when RSS tags don't carry preacher/series/episode
+2026-04-18,added,backfill_sermon_metadata.py script re-parses feeds and applies title heuristics to fill NULL metadata columns
+2026-04-18,added,Per-feed HTTP timeout via httpx in rss.parse_feed to prevent hang on dead or slow feeds
+2026-04-18,changed,rss._preacher rejects organisation and channel names via keyword regex and St/Saint prefix check
+2026-04-18,changed,rss._series_name rejects bare-numeric itunes:season values which are season numbers not series labels
+2026-04-18,added,Backfill --cleanup pass to NULL out bad preacher/series values retained from looser original extractor
+2026-04-18,added,Completed backfill against 32544 sermons - preacher 40.1%/image_url 62.6%/episode 43.5%/keywords 19.5%/series 9.8%/transcript 1.2%
+2026-04-18,added,Tests for title parser covering part markers scripture rejection and honorific-name detection
+2026-04-18,added,Extended sermon metadata columns - preacher/series_name/episode_number/image_url/keywords/transcript_url
+2026-04-18,added,In-place ALTER TABLE migration in init_db for extended sermon metadata columns
+2026-04-18,added,RSS parser extracts itunes:author/season/episode/image/keywords and podcast:transcript tags
+2026-04-18,added,Indexes on sermons.preacher and sermons.series_name
+2026-04-18,added,Tests for extended sermon metadata parsing and schema migration
+2026-04-18,added,feed_type column on churches table to classify feeds (australian_church/podcast/media/non_australian/non_christian)
+2026-04-18,added,Curated church_backfill.yml classifying all 116 feeds with denomination and location data
+2026-04-18,added,backfill_metadata.py script for applying metadata corrections and geocoding
+2026-04-18,added,Backfilled 43 Australian churches with denomination/city/state and geocoded 23 new locations
+2026-04-18,added,Bible tab with OT/NT GitHub-contribution-style heatmaps in canonical book order
+2026-04-18,added,Geography tab with state-level small multiples for Bible books and themes
+2026-04-18,added,Denominations tab with small-multiple comparisons and cross-denomination heatmap
+2026-04-18,added,Drill-through tab for book-to-chapter-to-verse hierarchical exploration with sermon list
+2026-04-18,added,IBCS styling across all dashboard charts
+2026-04-18,changed,Dashboard filters to australian_church feed_type only - excludes noise from analytical views
+2026-04-18,changed,Restructured dashboard tabs to Overview/Bible/Geography/Denominations/Themes/Search
+2026-04-18,changed,Replaced plotly.express with plotly.graph_objects for IBCS control
+2026-04-18,added,Merged claude/church-sermon-rss-extractor-cc7HT branch - Phase 1 pipeline with RSS ingest and dashboard
+2026-04-18,added,Merged claude/create-readme-review-6TwlW branch - README and documentation
+2026-04-18,added,Created CLAUDE.md with project conventions
+2026-04-18,added,Initialised SQLite database and seeded 6 church feeds
+2026-04-18,added,First ingest run - 120 sermons from InChurch feed and 42 theme tags
+2026-04-18,added,Created changelog.md and changelog.csv

@@ -1,0 +1,156 @@
+/// Date dimension for time intelligence
+table 'Dim Date'
+	lineageTag: d214f6d0-ccb7-47c7-8aa0-7307d8928a37
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isUnique
+		formatString: Short Date
+		lineageTag: 51e2ed67-aef5-40b8-af87-491d4c06c4ab
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		lineageTag: 1a60175f-e27c-436b-abc9-15f97123fade
+		summarizeBy: none
+		sourceColumn: Year
+
+	column QuarterNum
+		dataType: int64
+		isHidden
+		lineageTag: 799e5534-17cc-451b-9bbc-d21719a54192
+		summarizeBy: none
+		sourceColumn: QuarterNum
+
+	column Quarter
+		dataType: string
+		lineageTag: e88b1c75-66ac-4759-9bc3-57b1b6ff640e
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: QuarterNum
+
+	column YearQuarter
+		dataType: string
+		lineageTag: b9bdcec4-ae5d-4110-96ca-1d9b1b9a76b8
+		summarizeBy: none
+		sourceColumn: YearQuarter
+
+	column MonthNum
+		dataType: int64
+		isHidden
+		lineageTag: 7936d0af-1e27-4827-a568-4a7a38db687a
+		summarizeBy: none
+		sourceColumn: MonthNum
+
+	column MonthName
+		dataType: string
+		lineageTag: fc37d20a-9e84-4a14-847b-70f720701566
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNum
+
+	column MonthShort
+		dataType: string
+		lineageTag: 8f2f6215-bdad-4e4b-a50a-df6f5b418957
+		summarizeBy: none
+		sourceColumn: MonthShort
+		sortByColumn: MonthNum
+
+	column YearMonth
+		dataType: string
+		lineageTag: 03f87c72-7cc7-470c-b75d-28eb94f8599a
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+	column YearMonthLabel
+		dataType: string
+		lineageTag: 4f12cdec-9924-426e-8234-1bc2855cb51c
+		summarizeBy: none
+		sourceColumn: YearMonthLabel
+		sortByColumn: YearMonth
+
+	column WeekNum
+		dataType: int64
+		lineageTag: 73fa4576-9b95-462d-ba96-5d9fab958549
+		summarizeBy: none
+		sourceColumn: WeekNum
+
+	column YearWeek
+		dataType: int64
+		lineageTag: 4bc53582-135b-486d-a6f3-5593a831f930
+		summarizeBy: none
+		sourceColumn: YearWeek
+
+	column DayOfMonth
+		dataType: int64
+		lineageTag: 530bfd53-a3f4-4869-a4f3-9c9cf0d279c1
+		summarizeBy: none
+		sourceColumn: DayOfMonth
+
+	column DayOfWeekNum
+		dataType: int64
+		isHidden
+		lineageTag: a082bdac-081a-49df-bb18-f500c8d25d00
+		summarizeBy: none
+		sourceColumn: DayOfWeekNum
+
+	column DayOfWeek
+		dataType: string
+		lineageTag: a0a502d5-f020-471f-b549-ee65c4af7b3b
+		summarizeBy: none
+		sourceColumn: DayOfWeek
+		sortByColumn: DayOfWeekNum
+
+	column DayOfWeekShort
+		dataType: string
+		lineageTag: 4af1e20c-6b6a-4f8e-90a5-2de0eaaf13e4
+		summarizeBy: none
+		sourceColumn: DayOfWeekShort
+		sortByColumn: DayOfWeekNum
+
+	column IsWeekend
+		dataType: boolean
+		lineageTag: 566983bd-8340-4999-9dcb-b6f5c27d7390
+		summarizeBy: none
+		sourceColumn: IsWeekend
+
+	column IsSunday
+		dataType: boolean
+		lineageTag: 5f7e321a-d30c-42e5-aaee-34849ccae518
+		summarizeBy: none
+		sourceColumn: IsSunday
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2000, 1, 1),
+				    EndDate = #date(2030, 12, 31),
+				    NumberOfDays = Duration.Days(EndDate - StartDate) + 1,
+				    DateList = List.Dates(StartDate, NumberOfDays, #duration(1,0,0,0)),
+				    ToTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}),
+				    TypedDate = Table.TransformColumnTypes(ToTable, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(TypedDate, "Year", each Date.Year([Date]), Int64.Type),
+				    AddQuarterNum = Table.AddColumn(AddYear, "QuarterNum", each Date.QuarterOfYear([Date]), Int64.Type),
+				    AddQuarter = Table.AddColumn(AddQuarterNum, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    AddYearQuarter = Table.AddColumn(AddQuarter, "YearQuarter", each Text.From(Date.Year([Date])) & " Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    AddMonthNum = Table.AddColumn(AddYearQuarter, "MonthNum", each Date.Month([Date]), Int64.Type),
+				    AddMonthName = Table.AddColumn(AddMonthNum, "MonthName", each Date.MonthName([Date]), type text),
+				    AddMonthShort = Table.AddColumn(AddMonthName, "MonthShort", each Text.Start(Date.MonthName([Date]), 3), type text),
+				    AddYearMonth = Table.AddColumn(AddMonthShort, "YearMonth", each Date.ToText([Date], "yyyy-MM"), type text),
+				    AddYearMonthLabel = Table.AddColumn(AddYearMonth, "YearMonthLabel", each Date.ToText([Date], "MMM yyyy"), type text),
+				    AddWeekNum = Table.AddColumn(AddYearMonthLabel, "WeekNum", each Date.WeekOfYear([Date]), Int64.Type),
+				    AddYearWeek = Table.AddColumn(AddWeekNum, "YearWeek", each Date.Year([Date]) * 100 + Date.WeekOfYear([Date]), Int64.Type),
+				    AddDayOfMonth = Table.AddColumn(AddYearWeek, "DayOfMonth", each Date.Day([Date]), Int64.Type),
+				    AddDayOfWeekNum = Table.AddColumn(AddDayOfMonth, "DayOfWeekNum", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
+				    AddDayOfWeek = Table.AddColumn(AddDayOfWeekNum, "DayOfWeek", each Date.DayOfWeekName([Date]), type text),
+				    AddDayOfWeekShort = Table.AddColumn(AddDayOfWeek, "DayOfWeekShort", each Text.Start(Date.DayOfWeekName([Date]), 3), type text),
+				    AddIsWeekend = Table.AddColumn(AddDayOfWeekShort, "IsWeekend", each Date.DayOfWeek([Date], Day.Monday) >= 5, type logical),
+				    AddIsSunday = Table.AddColumn(AddIsWeekend, "IsSunday", each Date.DayOfWeek([Date], Day.Sunday) = 0, type logical)
+				in
+				    AddIsSunday
+

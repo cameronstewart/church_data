@@ -1,0 +1,53 @@
+/// One row per church whose denomination can be mapped to an ABS
+/// religion code and whose postcode has Census religion data. Each
+/// row captures how many people in the church's postcode identify
+/// with the matching denomination, the total stated-religion
+/// population of the postcode, and the resulting alignment ratio.
+/// Drives the "Denom Alignment %" measure in the model.
+table 'Fact Church Alignment'
+	lineageTag: 9b9b6b20-0040-4e6f-83a2-aab1001a0040
+
+	column ChurchID
+		dataType: int64
+		isHidden
+		lineageTag: 9b9b6b20-0041-4e6f-83a2-aab1001a0041
+		summarizeBy: none
+		sourceColumn: church_id
+
+	column InferredDenomination
+		dataType: string
+		lineageTag: 9b9b6b20-0042-4e6f-83a2-aab1001a0042
+		sourceColumn: denomination
+
+	column PersonsMatching
+		dataType: int64
+		lineageTag: 9b9b6b20-0043-4e6f-83a2-aab1001a0043
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: persons_matching
+
+		annotation SummarizationSetBy = User
+
+	column PersonsStatedReligion
+		dataType: int64
+		lineageTag: 9b9b6b20-0044-4e6f-83a2-aab1001a0044
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: persons_with_stated_religion
+
+		annotation SummarizationSetBy = User
+
+	column AlignmentPct
+		dataType: double
+		lineageTag: 9b9b6b20-0045-4e6f-83a2-aab1001a0045
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: alignment_pct
+
+	partition FactChurchAlignment = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=E:\CodeProjects\church_data\data\church_data.db;", "SELECT church_id, denomination, persons_matching, persons_with_stated_religion, alignment_pct FROM v_church_denom_alignment")
+				in
+				    Source

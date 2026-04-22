@@ -1,0 +1,221 @@
+# Denomination -> tradition map for the Australian religious landscape.
+#
+# Adapted from the denominational-grouping scheme in the Pew Research
+# Center "Digital Pulpit" methodology (2021,
+# https://www.pewresearch.org/religion/2021/07/08/methodology-40-4/),
+# with three AU-specific adjustments:
+#
+#   1. Pew's "Historically Black Protestant" stratum has no direct AU
+#      analog. The closest functional equivalent is African-diaspora
+#      Pentecostal networks (RCCG, Winners Chapel, MFM, CAC), captured
+#      here as `Migrant Pentecostal`.
+#   2. AU Anglicanism is internally split along an Evangelical / Mainline
+#      line at the *diocese* level rather than the denomination level.
+#      Denomination-level default is `Anglican`; the `overrides` block
+#      reassigns Sydney (and the Diocese of the Southern Cross) to
+#      `Evangelical Anglican`.
+#   3. A `Migrant Protestant` bucket captures ethnic-network churches
+#      (Chinese Christian, Korean Presbyterian) that sit outside the
+#      mainline/evangelical frame used in the US.
+#
+# Intended consumers:
+#   - Dashboard aggregation (tradition-level rollups).
+#   - Stratified sampling for Phase 2 sermon analysis.
+#   - Triage of directory-crawl outputs: any `denomination` string not
+#     present here must surface in `crawl_state` so the map can grow.
+#
+# Source: every unique `denomination` value appearing in
+# data/seeds/denominations.yml and data/seeds/feeds.yml as of
+# 2026-04-21. Add new entries as the crawler uncovers new labels.
+
+mappings:
+  # --- Catholic ---
+  - denomination: Catholic
+    tradition: Catholic
+
+  # --- Eastern Catholic (sui iuris churches in full communion with Rome) ---
+  - denomination: Maronite Catholic
+    tradition: Eastern Catholic
+  - denomination: Melkite Catholic
+    tradition: Eastern Catholic
+  - denomination: Ukrainian Catholic
+    tradition: Eastern Catholic
+  - denomination: Chaldean Catholic
+    tradition: Eastern Catholic
+  - denomination: Syro-Malabar Catholic
+    tradition: Eastern Catholic
+
+  # --- Orthodox ---
+  - denomination: Greek Orthodox
+    tradition: Orthodox
+  - denomination: Antiochian Orthodox
+    tradition: Orthodox
+  - denomination: Coptic Orthodox
+    tradition: Orthodox
+  - denomination: Russian Orthodox
+    tradition: Orthodox
+  - denomination: Serbian Orthodox
+    tradition: Orthodox
+  - denomination: Macedonian Orthodox
+    tradition: Orthodox
+  - denomination: Romanian Orthodox
+    tradition: Orthodox
+  - denomination: Assyrian Church of the East
+    tradition: Orthodox
+
+  # --- Anglican (default; Sydney + Southern Cross overridden below) ---
+  - denomination: Anglican
+    tradition: Anglican
+    notes: >-
+      Diocese-level split. Sydney and Diocese of the Southern Cross
+      reassigned to Evangelical Anglican via the overrides block.
+
+  # --- Standalone Evangelical Anglican body ---
+  - denomination: Diocese of the Southern Cross
+    tradition: Evangelical Anglican
+
+  # --- Mainline Protestant ---
+  - denomination: Uniting
+    tradition: Mainline Protestant
+  - denomination: Presbyterian
+    tradition: Mainline Protestant
+    notes: >-
+      AU PCA is internally mixed (reformed evangelical in many state
+      assemblies, broader mainline in others). Classified Mainline by
+      default; refine per-church via directory context if needed.
+  - denomination: Lutheran
+    tradition: Mainline Protestant
+  - denomination: Congregational
+    tradition: Mainline Protestant
+  - denomination: Wesleyan Methodist
+    tradition: Mainline Protestant
+  - denomination: Free Methodist
+    tradition: Mainline Protestant
+
+  # --- Evangelical Reformed ---
+  - denomination: FIEC
+    tradition: Evangelical Reformed
+  - denomination: Acts 29
+    tradition: Evangelical Reformed
+  - denomination: Geneva Push
+    tradition: Evangelical Reformed
+  - denomination: Christian Reformed
+    tradition: Evangelical Reformed
+  - denomination: Presbyterian Church of Eastern Australia
+    tradition: Evangelical Reformed
+  - denomination: Free Presbyterian
+    tradition: Evangelical Reformed
+  - denomination: Reformed Presbyterian
+    tradition: Evangelical Reformed
+  - denomination: Evangelical Presbyterian
+    tradition: Evangelical Reformed
+
+  # --- Baptist (kept as its own tradition, per Pew) ---
+  - denomination: Baptist
+    tradition: Baptist
+
+  # --- Pentecostal / Charismatic ---
+  - denomination: Pentecostal
+    tradition: Pentecostal
+  - denomination: Vineyard
+    tradition: Pentecostal
+  - denomination: Foursquare
+    tradition: Pentecostal
+  - denomination: Calvary Chapel
+    tradition: Pentecostal
+  - denomination: Every Nation
+    tradition: Pentecostal
+  - denomination: INC
+    tradition: Pentecostal
+  - denomination: Apostolic
+    tradition: Pentecostal
+  - denomination: CRC Churches International
+    tradition: Pentecostal
+  - denomination: Revival Fellowship
+    tradition: Pentecostal
+  - denomination: United Pentecostal
+    tradition: Pentecostal
+  - denomination: Christian Life Churches
+    tradition: Pentecostal
+  - denomination: Potters House
+    tradition: Pentecostal
+
+  # --- Migrant Pentecostal (AU analog to Pew's Historically Black Protestant) ---
+  - denomination: RCCG
+    tradition: Migrant Pentecostal
+  - denomination: Winners Chapel
+    tradition: Migrant Pentecostal
+  - denomination: MFM
+    tradition: Migrant Pentecostal
+  - denomination: Christ Apostolic Church
+    tradition: Migrant Pentecostal
+
+  # --- Migrant Protestant (ethnic networks outside Pentecostal frame) ---
+  - denomination: Chinese Christian
+    tradition: Migrant Protestant
+  - denomination: Korean Presbyterian
+    tradition: Migrant Protestant
+
+  # --- Restorationist ---
+  - denomination: Churches of Christ
+    tradition: Restorationist
+  - denomination: Christian Churches (Restoration)
+    tradition: Restorationist
+  - denomination: Christian Brethren
+    tradition: Restorationist
+  - denomination: Plymouth Brethren
+    tradition: Restorationist
+
+  # --- Adventist ---
+  - denomination: Seventh-day Adventist
+    tradition: Adventist
+
+  # --- Holiness ---
+  - denomination: Salvation Army
+    tradition: Holiness
+  - denomination: Nazarene
+    tradition: Holiness
+  - denomination: Church of God
+    tradition: Holiness
+
+  # --- Anabaptist / Peace churches ---
+  - denomination: Mennonite
+    tradition: Anabaptist
+  - denomination: Quaker
+    tradition: Anabaptist
+
+  # --- Non-denominational / Independent ---
+  - denomination: Non-denominational
+    tradition: Non-denominational / Independent
+
+# Diocese-level (or sub-denomination) overrides that take precedence over
+# the mappings above. The matching key is (denomination, diocese); where
+# `diocese` is a free-text field stored alongside the church in the DB
+# (or inferred from the directory URL that discovered it).
+overrides:
+  - denomination: Anglican
+    diocese: Sydney
+    tradition: Evangelical Anglican
+
+# Closed set of allowed tradition values. Any value in `tradition` must
+# appear in this list; any crawler-sourced denomination missing from the
+# mappings block falls through to `Unclassifiable` and surfaces in
+# triage.
+traditions:
+  - Catholic
+  - Eastern Catholic
+  - Orthodox
+  - Anglican
+  - Evangelical Anglican
+  - Mainline Protestant
+  - Evangelical Reformed
+  - Baptist
+  - Pentecostal
+  - Migrant Pentecostal
+  - Migrant Protestant
+  - Restorationist
+  - Adventist
+  - Holiness
+  - Anabaptist
+  - Non-denominational / Independent
+  - Unclassifiable

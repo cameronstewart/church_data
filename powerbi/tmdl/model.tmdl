@@ -1,0 +1,30 @@
+model Model
+	culture: en-AU
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-AU
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_ProTooling = ["MCP-PBIModeling"]
+
+annotation __TEdtr = 1
+
+annotation PBI_QueryOrder = ["Churches","Sermons","BibleReferences","Themes","FeedIngestLog","IngestionRuns","FeedCandidates","DimDate"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+ref table 'Dim Churches'
+ref table 'Fact Sermons'
+ref table 'Fact Bible References'
+ref table 'Fact Themes'
+ref table 'Fact Feed Ingest Log'
+ref table 'Fact Ingestion Runs'
+ref table 'Dim Feed Candidates'
+ref table 'Dim Date'
+ref table _Measures
+ref table 'Time Intelligence'
+ref table _Metric
+ref table '_Dim Pivot'
+

@@ -1,0 +1,50 @@
+/// Discovered feed URLs awaiting review
+table FeedCandidates
+	lineageTag: 113b71dd-f43d-4c0e-aacc-71f8f5f8daee
+
+	column CandidateID
+		dataType: int64
+		isHidden
+		lineageTag: 06cda671-28cf-4169-95cf-45326f85ffbb
+		summarizeBy: none
+		sourceColumn: id
+
+	column URL
+		dataType: string
+		lineageTag: 4ec22a88-a998-4693-9b9b-8f69244c0873
+		dataCategory: WebUrl
+		sourceColumn: url
+
+	column Source
+		dataType: string
+		lineageTag: 63a612b3-8c5a-4d4f-9e63-75dbe1480065
+		sourceColumn: source
+
+	column Status
+		dataType: string
+		lineageTag: ed8bd0ca-2001-4389-8669-67ec0388081e
+		sourceColumn: status
+
+	column Notes
+		dataType: string
+		lineageTag: 2c915d7f-7fda-4c97-a1c3-99ecb11669af
+		sourceColumn: notes
+
+	column FoundAt
+		dataType: dateTime
+		lineageTag: 7ad9a7e7-450d-4848-9161-d82fc550a148
+		sourceColumn: found_at
+
+	column CheckedAt
+		dataType: dateTime
+		lineageTag: 23e9710f-4bc9-468e-a1be-787defbe3670
+		sourceColumn: checked_at
+
+	partition FeedCandidates = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=E:\CodeProjects\church_data\data\church_data.db;", "SELECT id, url, source, status, notes, found_at, checked_at FROM feed_candidates")
+				in
+				    Source
+

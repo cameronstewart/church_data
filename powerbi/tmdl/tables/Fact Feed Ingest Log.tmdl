@@ -1,0 +1,92 @@
+/// Per-feed ingest outcomes
+table 'Fact Feed Ingest Log'
+	lineageTag: 21b6f3b0-3300-40f8-8942-58bbe153b1b0
+
+	column LogID
+		dataType: int64
+		isHidden
+		lineageTag: 463844d2-608e-4a10-bfa4-e44f9c9a49bd
+		summarizeBy: none
+		sourceColumn: id
+
+	column RunID
+		dataType: int64
+		isHidden
+		lineageTag: eb1f243f-d307-4e00-b046-892e7f031356
+		summarizeBy: none
+		sourceColumn: run_id
+
+	column ChurchID
+		dataType: int64
+		isHidden
+		lineageTag: 3af19bf8-c631-4c00-b829-8cfb96415ccf
+		summarizeBy: none
+		sourceColumn: church_id
+
+	column FeedURL
+		dataType: string
+		lineageTag: 406a070f-5890-4f88-9b32-f758a3c5154f
+		dataCategory: WebUrl
+		sourceColumn: feed_url
+
+	column Status
+		dataType: string
+		lineageTag: b1f485a9-3f38-462c-b5b6-6cf96416ab6d
+		sourceColumn: status
+
+	column SermonsFound
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9105a79d-65f6-4505-a68e-2601f97cb96e
+		summarizeBy: sum
+		sourceColumn: sermons_found
+
+	column SermonsAdded
+		dataType: int64
+		formatString: #,0
+		lineageTag: 09d33b7c-cc9d-414c-afda-cf9e7d1fde26
+		summarizeBy: sum
+		sourceColumn: sermons_added
+
+	column BibleRefsAdded
+		dataType: int64
+		formatString: #,0
+		lineageTag: c7df6dc2-cd63-454b-8e02-796c64b3a0cd
+		summarizeBy: sum
+		sourceColumn: bible_refs_added
+
+	column ThemesAdded
+		dataType: int64
+		formatString: #,0
+		lineageTag: 88f6c521-f281-4bc4-96be-256893e9e82c
+		summarizeBy: sum
+		sourceColumn: themes_added
+
+	column ErrorDetail
+		dataType: string
+		lineageTag: 575211df-9303-4393-a3cf-bc554e6b9f3d
+		sourceColumn: error_detail
+
+	column DurationMs
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8fae231a-04b4-432a-88c6-fd56cafb6206
+		summarizeBy: sum
+		sourceColumn: duration_ms
+
+	column AttemptedAt
+		dataType: string
+		lineageTag: f8f939c7-d872-4531-9201-353ad389c5da
+		summarizeBy: none
+		sourceColumn: attempted_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FeedIngestLog = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=E:\CodeProjects\church_data\data\church_data.db;", "SELECT id, run_id, church_id, feed_url, status, sermons_found, sermons_added, bible_refs_added, themes_added, error_detail, duration_ms, attempted_at FROM feed_ingest_log")
+				in
+				    Source
+

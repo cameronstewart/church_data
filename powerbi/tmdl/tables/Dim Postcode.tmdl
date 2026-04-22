@@ -1,0 +1,18 @@
+/// ABS 2021 Census postcode dimension. Bridges Dim Churches to the
+/// Fact Postcode Religion / Fact Postcode Language tables so a single
+/// postcode slicer drives every demographic view.
+table 'Dim Postcode'
+	lineageTag: 9b9b6b20-0001-4e6f-83a2-aab1001a0001
+
+	column Postcode
+		dataType: string
+		lineageTag: 9b9b6b20-0010-4e6f-83a2-aab1001a0010
+		sourceColumn: postcode
+
+	partition DimPostcode = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=E:\CodeProjects\church_data\data\church_data.db;", "SELECT DISTINCT geography_code AS postcode FROM abs_religion WHERE geography = 'POA'")
+				in
+				    Source

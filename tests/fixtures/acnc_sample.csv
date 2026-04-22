@@ -1,0 +1,8 @@
+ABN,Charity_Legal_Name,Charity_Website,Address_Line_1,Town_City,State,Postcode,Country,Main_Activity,Charity_Subtype_Advancing_Religion
+12345678901,Parramatta Anglican Church,https://parraanglican.org.au,10 Church St,Parramatta,NSW,2150,Australia,Religious activities,Y
+22345678902,Generic Op Shop Inc,,5 High St,Geelong,VIC,3220,Australia,Community services,N
+32345678903,St Luke's Catholic Parish Hobart,http://stlukeshobart.org.au,12 Liverpool St,Hobart,TAS,7000,Australia,Religious activities,Y
+42345678904,Sacred Heart Mission Inc,https://sacredheart.org,1 Grey St,St Kilda,VIC,3182,Australia,Housing services,N
+52345678905,Bendigo Lutheran Fellowship,,4 Mitchell St,Bendigo,VIC,3550,Australia,Religious activities,Y
+62345678906,Perth Christian Centre,https://perthchristian.org.au,20 Hay St,Perth,WA,6000,Australia,,TRUE
+72345678907,American Gospel Outreach,https://example.com,1 Some St,Dallas,Texas,75201,United States,Religious activities,Y

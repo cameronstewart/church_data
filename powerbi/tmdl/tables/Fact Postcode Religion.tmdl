@@ -1,0 +1,34 @@
+/// Long-form religion counts per postcode (ABS 2021 Census G14).
+/// 2,643 postcodes x ~34 religion codes. Join to Dim Churches via
+/// Dim Postcode[Postcode]. Religion codes are the ABS short codes
+/// (christianity_anglican, islam, sb_osb_nra_nr, etc.) — label them
+/// in the visual layer or via a Dim Religion later.
+table 'Fact Postcode Religion'
+	lineageTag: 9b9b6b20-0020-4e6f-83a2-aab1001a0020
+
+	column Postcode
+		dataType: string
+		lineageTag: 9b9b6b20-0021-4e6f-83a2-aab1001a0021
+		sourceColumn: postcode
+
+	column ReligionCode
+		dataType: string
+		lineageTag: 9b9b6b20-0022-4e6f-83a2-aab1001a0022
+		sourceColumn: religion
+
+	column Persons
+		dataType: int64
+		lineageTag: 9b9b6b20-0023-4e6f-83a2-aab1001a0023
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: persons
+
+		annotation SummarizationSetBy = User
+
+	partition FactPostcodeReligion = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=E:\CodeProjects\church_data\data\church_data.db;", "SELECT geography_code AS postcode, religion, persons FROM abs_religion WHERE geography = 'POA'")
+				in
+				    Source

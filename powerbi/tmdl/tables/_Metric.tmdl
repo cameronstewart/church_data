@@ -1,0 +1,35 @@
+table _Metric
+	lineageTag: 6dc60022-7dd3-4b35-9c7a-88efc2854b57
+
+	column Metric
+		dataType: string
+		lineageTag: e581ea0f-28a1-41a8-8f6f-60cb4341aa13
+		sourceColumn: [Value1]
+		sortByColumn: 'Metric Order'
+
+	column 'Metric Fields'
+		dataType: string
+		isHidden
+		lineageTag: 036db7d6-df4a-4cbb-b6f4-2691b495d334
+		sourceColumn: [Value2]
+
+		annotation ParameterMetadata = {"version":3,"kind":2}
+
+	column 'Metric Order'
+		dataType: int64
+		isHidden
+		lineageTag: 5e31ea25-b654-45f0-ad1a-e4c67c3a8d9c
+		sourceColumn: [Value3]
+
+	partition _Metric = calculated
+		mode: import
+		source =
+				{
+				    ( "Sermons", NAMEOF ( '_Measures'[Sermon Count] ), 0 ),
+				    ( "Bible References", NAMEOF ( '_Measures'[Bible Reference Count] ), 1 ),
+				    ( "Verse References", NAMEOF ( '_Measures'[Verse Reference Count] ), 2 ),
+				    ( "Themes", NAMEOF ( '_Measures'[Theme Count] ), 3 ),
+				    ( "Churches w/ Sermons", NAMEOF ( '_Measures'[Churches With Sermons] ), 4 ),
+				    ( "Ingest Attempts", NAMEOF ( '_Measures'[Ingest Attempts] ), 5 )
+				}
+

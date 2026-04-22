@@ -1,0 +1,52 @@
+relationship Sermons_Churches
+	fromColumn: 'Fact Sermons'.ChurchID
+	toColumn: 'Dim Churches'.ChurchID
+
+relationship BibleReferences_Sermons
+	fromColumn: 'Fact Bible References'.SermonID
+	toColumn: 'Fact Sermons'.SermonID
+
+relationship Themes_Sermons
+	fromColumn: 'Fact Themes'.SermonID
+	toColumn: 'Fact Sermons'.SermonID
+
+relationship FeedIngestLog_Churches
+	fromColumn: 'Fact Feed Ingest Log'.ChurchID
+	toColumn: 'Dim Churches'.ChurchID
+
+relationship FeedIngestLog_IngestionRuns
+	fromColumn: 'Fact Feed Ingest Log'.RunID
+	toColumn: 'Fact Ingestion Runs'.RunID
+
+relationship Sermons_DimDate
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Fact Sermons'.SermonDate
+	toColumn: 'Dim Date'.Date
+
+relationship Sermons_DimDate_Published
+	isActive: false
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Fact Sermons'.PublishedAt
+	toColumn: 'Dim Date'.Date
+
+relationship IngestionRuns_DimDate
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Fact Ingestion Runs'.StartedAt
+	toColumn: 'Dim Date'.Date
+
+relationship Churches_Postcode
+	fromColumn: 'Dim Churches'.Postcode
+	toColumn: 'Dim Postcode'.Postcode
+
+relationship PostcodeReligion_Postcode
+	fromColumn: 'Fact Postcode Religion'.Postcode
+	toColumn: 'Dim Postcode'.Postcode
+
+relationship PostcodeLanguage_Postcode
+	fromColumn: 'Fact Postcode Language'.Postcode
+	toColumn: 'Dim Postcode'.Postcode
+
+relationship ChurchAlignment_Churches
+	fromColumn: 'Fact Church Alignment'.ChurchID
+	toColumn: 'Dim Churches'.ChurchID
+

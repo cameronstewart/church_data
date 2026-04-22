@@ -1,0 +1,74 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API test fixture",
+  "elements": [
+    {
+      "type": "node",
+      "id": 1001,
+      "lat": -33.8688,
+      "lon": 151.2093,
+      "tags": {
+        "amenity": "place_of_worship",
+        "religion": "christian",
+        "denomination": "anglican",
+        "name": "St Andrew's Cathedral",
+        "addr:city": "Sydney",
+        "addr:state": "NSW",
+        "addr:postcode": "2000",
+        "website": "https://sydneycathedral.org.au"
+      }
+    },
+    {
+      "type": "way",
+      "id": 2002,
+      "center": {"lat": -37.8136, "lon": 144.9631},
+      "tags": {
+        "amenity": "place_of_worship",
+        "religion": "christian",
+        "denomination": "roman_catholic",
+        "name": "St Patrick's Cathedral Melbourne",
+        "addr:city": "East Melbourne",
+        "addr:state": "VIC",
+        "contact:website": "cam.org.au"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3003,
+      "lat": -27.4698,
+      "lon": 153.0251,
+      "tags": {
+        "amenity": "place_of_worship",
+        "religion": "christian",
+        "name": "Brisbane Baptist Tabernacle",
+        "addr:city": "Brisbane",
+        "addr:state": "QLD"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4004,
+      "lat": -33.0,
+      "lon": 151.0,
+      "tags": {
+        "amenity": "place_of_worship",
+        "religion": "muslim",
+        "name": "Some Mosque",
+        "addr:city": "Sydney",
+        "addr:state": "NSW"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5005,
+      "lat": -31.9505,
+      "lon": 115.8605,
+      "tags": {
+        "amenity": "place_of_worship",
+        "religion": "christian",
+        "addr:city": "Perth",
+        "addr:state": "WA"
+      }
+    }
+  ]
+}

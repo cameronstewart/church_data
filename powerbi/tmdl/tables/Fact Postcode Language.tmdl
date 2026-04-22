@@ -1,0 +1,33 @@
+/// Long-form language-spoken-at-home counts per postcode (ABS 2021
+/// Census G13, short-header). 2,643 postcodes x 41 language codes.
+/// ``pseo`` is "speaks English only"; ``pol_*`` are "persons other
+/// language" totals at the outermost grain.
+table 'Fact Postcode Language'
+	lineageTag: 9b9b6b20-0030-4e6f-83a2-aab1001a0030
+
+	column Postcode
+		dataType: string
+		lineageTag: 9b9b6b20-0031-4e6f-83a2-aab1001a0031
+		sourceColumn: postcode
+
+	column LanguageCode
+		dataType: string
+		lineageTag: 9b9b6b20-0032-4e6f-83a2-aab1001a0032
+		sourceColumn: language
+
+	column Persons
+		dataType: int64
+		lineageTag: 9b9b6b20-0033-4e6f-83a2-aab1001a0033
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: persons
+
+		annotation SummarizationSetBy = User
+
+	partition FactPostcodeLanguage = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=E:\CodeProjects\church_data\data\church_data.db;", "SELECT geography_code AS postcode, language, persons FROM abs_language WHERE geography = 'POA'")
+				in
+				    Source

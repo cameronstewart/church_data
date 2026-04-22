@@ -44,7 +44,77 @@ def extract(text: str) -> List[BibleReference]:
     return _extract_with_regex(text)
 
 
+# Short ISBE-style abbreviations that pythonbible does not recognise out of
+# the box. Expanded to long forms before extraction so citations like
+# ``Ex 6:20`` or ``Le 8:1-36`` in ISBE article bodies are caught. Matches
+# only when followed by a chapter number to avoid corrupting ordinary
+# prose (e.g. the word "Ex" in "Ex-president").
+_ISBE_SHORT_ABBREV = {
+    "Ge": "Genesis",
+    "Ex": "Exodus",
+    "Le": "Leviticus",
+    "Nu": "Numbers",
+    "De": "Deuteronomy",
+    "Jos": "Joshua",
+    "Jud": "Judges",
+    "Ru": "Ruth",
+    "1Sa": "1 Samuel", "2Sa": "2 Samuel",
+    "1Ki": "1 Kings", "2Ki": "2 Kings",
+    "1Ch": "1 Chronicles", "2Ch": "2 Chronicles",
+    "Ezr": "Ezra",
+    "Ne": "Nehemiah",
+    "Es": "Esther",
+    "Pr": "Proverbs",
+    "Ec": "Ecclesiastes",
+    "So": "Song of Solomon",
+    "Isa": "Isaiah",
+    "Jer": "Jeremiah",
+    "La": "Lamentations",
+    "Eze": "Ezekiel",
+    "Da": "Daniel",
+    "Ho": "Hosea",
+    "Jl": "Joel",
+    "Am": "Amos",
+    "Ob": "Obadiah",
+    "Jon": "Jonah",
+    "Mi": "Micah",
+    "Na": "Nahum",
+    "Hab": "Habakkuk",
+    "Zep": "Zephaniah",
+    "Hag": "Haggai",
+    "Zec": "Zechariah",
+    "Mal": "Malachi",
+    "Mt": "Matthew", "Mk": "Mark", "Lu": "Luke", "Joh": "John",
+    "Ac": "Acts",
+    "Ro": "Romans",
+    "1Co": "1 Corinthians", "2Co": "2 Corinthians",
+    "Ga": "Galatians", "Eph": "Ephesians",
+    "Php": "Philippians", "Col": "Colossians",
+    "1Th": "1 Thessalonians", "2Th": "2 Thessalonians",
+    "1Ti": "1 Timothy", "2Ti": "2 Timothy",
+    "Tit": "Titus", "Phm": "Philemon",
+    "Heb": "Hebrews", "Jas": "James",
+    "1Pe": "1 Peter", "2Pe": "2 Peter",
+    "1Jo": "1 John", "2Jo": "2 John", "3Jo": "3 John",
+    "Jude": "Jude", "Re": "Revelation",
+}
+
+_ISBE_ABBREV_RE = re.compile(
+    r"\b(" + "|".join(re.escape(k) for k in sorted(
+        _ISBE_SHORT_ABBREV, key=len, reverse=True
+    )) + r")\s+(\d)"
+)
+
+
+def _expand_isbe_abbrevs(text: str) -> str:
+    """Expand short ISBE abbreviations (Ex 6:20 -> Exodus 6:20)."""
+    def _sub(match: re.Match) -> str:
+        return f"{_ISBE_SHORT_ABBREV[match.group(1)]} {match.group(2)}"
+    return _ISBE_ABBREV_RE.sub(_sub, text)
+
+
 def _extract_with_pythonbible(text: str) -> List[BibleReference]:
+    text = _expand_isbe_abbrevs(text)
     try:
         found = pb.get_references(text)
     except Exception as exc:  # pragma: no cover - defensive
@@ -151,6 +221,61 @@ _BOOK_ALIASES = {
     "jude": "Jude",
     "revelation": "Revelation", "rev": "Revelation",
 }
+
+# OSIS book-code map: canonical three-letter-ish identifiers used by
+# OpenBible.info cross-references and other machine-readable exports.
+# Maps `Gen`, `1Cor`, `Ps` -> canonical 66-book title used elsewhere in
+# this module and in bible_references.book.
+OSIS_TO_BOOK: dict[str, str] = {
+    "Gen": "Genesis", "Exod": "Exodus", "Lev": "Leviticus",
+    "Num": "Numbers", "Deut": "Deuteronomy", "Josh": "Joshua",
+    "Judg": "Judges", "Ruth": "Ruth",
+    "1Sam": "1 Samuel", "2Sam": "2 Samuel",
+    "1Kgs": "1 Kings", "2Kgs": "2 Kings",
+    "1Chr": "1 Chronicles", "2Chr": "2 Chronicles",
+    "Ezra": "Ezra", "Neh": "Nehemiah", "Esth": "Esther",
+    "Job": "Job", "Ps": "Psalms", "Prov": "Proverbs",
+    "Eccl": "Ecclesiastes", "Song": "Song of Solomon",
+    "Isa": "Isaiah", "Jer": "Jeremiah", "Lam": "Lamentations",
+    "Ezek": "Ezekiel", "Dan": "Daniel", "Hos": "Hosea",
+    "Joel": "Joel", "Amos": "Amos", "Obad": "Obadiah",
+    "Jonah": "Jonah", "Mic": "Micah", "Nah": "Nahum",
+    "Hab": "Habakkuk", "Zeph": "Zephaniah", "Hag": "Haggai",
+    "Zech": "Zechariah", "Mal": "Malachi",
+    "Matt": "Matthew", "Mark": "Mark", "Luke": "Luke", "John": "John",
+    "Acts": "Acts", "Rom": "Romans",
+    "1Cor": "1 Corinthians", "2Cor": "2 Corinthians",
+    "Gal": "Galatians", "Eph": "Ephesians",
+    "Phil": "Philippians", "Col": "Colossians",
+    "1Thess": "1 Thessalonians", "2Thess": "2 Thessalonians",
+    "1Tim": "1 Timothy", "2Tim": "2 Timothy",
+    "Titus": "Titus", "Phlm": "Philemon",
+    "Heb": "Hebrews", "Jas": "James",
+    "1Pet": "1 Peter", "2Pet": "2 Peter",
+    "1John": "1 John", "2John": "2 John", "3John": "3 John",
+    "Jude": "Jude", "Rev": "Revelation",
+}
+
+
+def osis_to_book(code: str) -> Optional[str]:
+    """Map an OSIS book code (e.g. ``Gen``, ``1Cor``, ``Ps``) to a canonical
+    66-book name. Case-insensitive on the first letter. Returns ``None``
+    if the code is not recognised.
+    """
+    if not code:
+        return None
+    # Exact match first (fastest path).
+    if code in OSIS_TO_BOOK:
+        return OSIS_TO_BOOK[code]
+    # Try title-case normalisation ("gen" -> "Gen", "1cor" -> "1Cor").
+    s = code.strip()
+    if s[:1].isdigit():
+        # Numbered books: "1cor" -> "1Cor"
+        norm = s[0] + s[1:].capitalize()
+    else:
+        norm = s.capitalize()
+    return OSIS_TO_BOOK.get(norm)
+
 
 _REF_PATTERN = re.compile(
     r"\b(?P<prefix>[1-3]|I{1,3})?\s*"

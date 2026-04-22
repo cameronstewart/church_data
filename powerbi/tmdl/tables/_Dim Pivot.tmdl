@@ -1,0 +1,35 @@
+table '_Dim Pivot'
+	lineageTag: a903a9fa-f1ac-4b70-b0ed-8ed10f8cc21d
+
+	column Pivot
+		dataType: string
+		lineageTag: 1b963696-a19c-4dbc-a86d-543d46a0cc3c
+		sourceColumn: [Value1]
+		sortByColumn: 'Pivot Order'
+
+	column 'Pivot Fields'
+		dataType: string
+		isHidden
+		lineageTag: 1a0f76d7-a759-4e6f-890c-b8973139fe44
+		sourceColumn: [Value2]
+
+		annotation ParameterMetadata = {"version":3,"kind":1}
+
+	column 'Pivot Order'
+		dataType: int64
+		isHidden
+		lineageTag: 7509b0af-b898-4093-9d88-fe0f00274b6e
+		sourceColumn: [Value3]
+
+	partition '_Dim Pivot' = calculated
+		mode: import
+		source =
+				{
+				    ( "Preacher", NAMEOF ( 'Fact Sermons'[Preacher] ), 0 ),
+				    ( "Series", NAMEOF ( 'Fact Sermons'[SeriesName] ), 1 ),
+				    ( "Denomination", NAMEOF ( 'Dim Churches'[Denomination] ), 2 ),
+				    ( "State", NAMEOF ( 'Dim Churches'[State] ), 3 ),
+				    ( "Year", NAMEOF ( 'Dim Date'[Year] ), 4 ),
+				    ( "Year-Month", NAMEOF ( 'Dim Date'[YearMonthLabel] ), 5 )
+				}
+

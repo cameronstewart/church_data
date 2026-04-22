@@ -1,0 +1,18 @@
+model Model
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_ProTooling = ["MCP-PBIModeling"]
+
+ref table '_Measures'
+ref table Churches
+ref table Sermons
+ref table BibleReferences
+ref table Themes
+ref table FeedIngestLog
+ref table IngestionRuns
+ref table FeedCandidates
+ref table DimDate
+

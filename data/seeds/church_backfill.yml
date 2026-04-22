@@ -1,0 +1,334 @@
+# Church metadata backfill
+# Curated classification and enrichment for discovered feeds.
+# feed_type values: australian_church, podcast, media, non_australian, non_christian
+#
+# Only Australian churches get denomination/city/state filled in.
+# Entries not listed here retain feed_type "unknown".
+
+churches:
+  # --- Seed churches (already enriched, just tagging feed_type) ---
+  1:
+    feed_type: australian_church
+  2:
+    feed_type: australian_church
+  3:
+    feed_type: australian_church
+  4:
+    feed_type: australian_church
+  5:
+    feed_type: australian_church
+  6:
+    feed_type: australian_church
+
+  # --- Australian churches identified from name/URL ---
+  7:
+    feed_type: australian_church
+    denomination: Non-denominational
+    city: Bundaberg
+    state: QLD
+  10:
+    feed_type: australian_church
+    denomination: Non-denominational
+  11:
+    feed_type: australian_church
+    denomination: Baptist
+    city: Golden Bay
+    state: WA
+  12:
+    feed_type: australian_church
+    denomination: Non-denominational
+    city: Annandale
+    state: NSW
+  14:
+    feed_type: australian_church
+    denomination: Churches of Christ
+    city: Devonport
+    state: TAS
+  19:
+    feed_type: australian_church
+    denomination: Non-denominational
+    city: Colonel Light Gardens
+    state: SA
+  21:
+    feed_type: australian_church
+    denomination: Non-denominational
+  22:
+    feed_type: australian_church
+    denomination: Non-denominational
+    city: Castle Hill
+    state: NSW
+  31:
+    feed_type: australian_church
+    denomination: Non-denominational
+  34:
+    feed_type: australian_church
+    denomination: Baptist
+    city: Burwood East
+    state: VIC
+  35:
+    feed_type: australian_church
+    denomination: Non-denominational
+  39:
+    feed_type: australian_church
+    denomination: Churches of Christ
+    city: Toowoomba
+    state: QLD
+  44:
+    feed_type: australian_church
+    denomination: Non-denominational
+    city: Red Hill
+    state: VIC
+  45:
+    feed_type: australian_church
+    denomination: Non-denominational
+  46:
+    feed_type: australian_church
+    denomination: Lutheran
+    city: Sydney
+    state: NSW
+  47:
+    feed_type: australian_church
+    denomination: Baptist
+    city: Drummoyne
+    state: NSW
+  48:
+    feed_type: australian_church
+    denomination: Non-denominational
+    city: Sydney
+    state: NSW
+  49:
+    feed_type: australian_church
+    denomination: Baptist
+    city: Narwee
+    state: NSW
+  50:
+    feed_type: australian_church
+    denomination: Pentecostal
+    city: Dural
+    state: NSW
+  51:
+    feed_type: australian_church
+    denomination: Non-denominational
+  54:
+    feed_type: australian_church
+    denomination: Anglican
+    city: Newport
+    state: NSW
+  55:
+    feed_type: australian_church
+    denomination: Non-denominational
+    city: North Adelaide
+    state: SA
+  60:
+    feed_type: australian_church
+    denomination: Non-denominational
+  62:
+    feed_type: australian_church
+    denomination: Non-denominational
+  65:
+    feed_type: australian_church
+    denomination: Non-denominational
+  66:
+    feed_type: australian_church
+    denomination: Non-denominational
+  67:
+    feed_type: australian_church
+    denomination: Non-denominational
+  68:
+    feed_type: australian_church
+    denomination: Non-denominational
+  74:
+    feed_type: australian_church
+    denomination: Anglican
+    city: Manly
+    state: NSW
+  76:
+    feed_type: australian_church
+    denomination: Non-denominational
+    city: Leppington
+    state: NSW
+  79:
+    feed_type: australian_church
+    denomination: Non-denominational
+    city: Northern Beaches
+    state: NSW
+  81:
+    feed_type: australian_church
+    denomination: Non-denominational
+  82:
+    feed_type: australian_church
+    denomination: Brethren in Christ
+    city: Melbourne
+    state: VIC
+  84:
+    feed_type: australian_church
+    denomination: Non-denominational
+  85:
+    feed_type: australian_church
+    denomination: Baptist
+    city: Regency Park
+    state: SA
+  102:
+    feed_type: australian_church
+    denomination: Non-denominational
+    city: Barton
+    state: ACT
+  114:
+    feed_type: australian_church
+    denomination: Non-denominational
+    city: Macarthur
+    state: NSW
+
+  # --- Non-Australian churches ---
+  15:
+    feed_type: non_australian
+  29:
+    feed_type: non_australian
+  41:
+    feed_type: non_australian
+  58:
+    feed_type: non_australian
+  69:
+    feed_type: non_australian
+  71:
+    feed_type: non_australian
+  86:
+    feed_type: non_australian
+  89:
+    feed_type: non_australian
+  91:
+    feed_type: non_australian
+  92:
+    feed_type: non_australian
+  94:
+    feed_type: non_australian
+  109:
+    feed_type: non_australian
+  113:
+    feed_type: non_australian
+  116:
+    feed_type: non_australian
+
+  # --- Podcasts (not church sermon feeds) ---
+  8:
+    feed_type: podcast
+  16:
+    feed_type: podcast
+  17:
+    feed_type: podcast
+  18:
+    feed_type: podcast
+  20:
+    feed_type: podcast
+  23:
+    feed_type: podcast
+  24:
+    feed_type: podcast
+  25:
+    feed_type: podcast
+  26:
+    feed_type: podcast
+  27:
+    feed_type: podcast
+  28:
+    feed_type: podcast
+  30:
+    feed_type: podcast
+  33:
+    feed_type: podcast
+  36:
+    feed_type: podcast
+  37:
+    feed_type: podcast
+  38:
+    feed_type: podcast
+  42:
+    feed_type: podcast
+  43:
+    feed_type: podcast
+  56:
+    feed_type: podcast
+  57:
+    feed_type: podcast
+  63:
+    feed_type: podcast
+  64:
+    feed_type: podcast
+  70:
+    feed_type: podcast
+  72:
+    feed_type: podcast
+  73:
+    feed_type: podcast
+  75:
+    feed_type: podcast
+  77:
+    feed_type: podcast
+  80:
+    feed_type: podcast
+  83:
+    feed_type: podcast
+  87:
+    feed_type: podcast
+  88:
+    feed_type: podcast
+  90:
+    feed_type: podcast
+  93:
+    feed_type: podcast
+  95:
+    feed_type: podcast
+  96:
+    feed_type: podcast
+  97:
+    feed_type: podcast
+  98:
+    feed_type: podcast
+  100:
+    feed_type: podcast
+  101:
+    feed_type: podcast
+  103:
+    feed_type: podcast
+  104:
+    feed_type: podcast
+  105:
+    feed_type: podcast
+  106:
+    feed_type: podcast
+  107:
+    feed_type: podcast
+  108:
+    feed_type: podcast
+  110:
+    feed_type: podcast
+  111:
+    feed_type: podcast
+  112:
+    feed_type: podcast
+  115:
+    feed_type: podcast
+
+  # --- Media (broadcasting organisations) ---
+  9:
+    feed_type: media
+  13:
+    feed_type: media
+  32:
+    feed_type: media
+  40:
+    feed_type: media
+  59:
+    feed_type: media
+  61:
+    feed_type: media
+  78:
+    feed_type: media
+  99:
+    feed_type: media
+
+  # --- Non-Christian ---
+  52:
+    feed_type: non_christian
+  53:
+    feed_type: non_christian

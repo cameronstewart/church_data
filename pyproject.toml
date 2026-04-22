@@ -23,12 +23,21 @@ dependencies = [
     "pandas>=2.1",
     "plotly>=5.18",
     "pydeck>=0.8",
+    "gender-guesser>=0.4.0",
+    "langdetect>=1.0.9",
+    "rapidfuzz>=3.14.5",
+    "requests>=2.33.1",
+    "dnspython>=2.8.0",
+    "yt-dlp>=2025.1.15",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
     "respx>=0.20",
+]
+crawl = [
+    "crawl4ai>=0.4",
 ]
 
 [project.scripts]
@@ -40,3 +49,8 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[dependency-groups]
+dev = [
+    "openpyxl>=3.1.5",
+]

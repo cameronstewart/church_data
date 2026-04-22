@@ -1,0 +1,548 @@
+# Bible book metadata. Protestant 66-book canon plus deuterocanonical books
+# that appear in the ingested data. The 'book' field matches the spelling used
+# in bible_references.book so the PBI relationship joins cleanly.
+- book: Genesis
+  abbreviation: Gen
+  testament: OT
+  canonical_order: 1
+  genre: Pentateuch
+  chapter_count: 50
+  language_of_origin: Hebrew
+  traditional_author: Moses
+- book: Exodus
+  abbreviation: Exo
+  testament: OT
+  canonical_order: 2
+  genre: Pentateuch
+  chapter_count: 40
+  language_of_origin: Hebrew
+  traditional_author: Moses
+- book: Leviticus
+  abbreviation: Lev
+  testament: OT
+  canonical_order: 3
+  genre: Pentateuch
+  chapter_count: 27
+  language_of_origin: Hebrew
+  traditional_author: Moses
+- book: Numbers
+  abbreviation: Num
+  testament: OT
+  canonical_order: 4
+  genre: Pentateuch
+  chapter_count: 36
+  language_of_origin: Hebrew
+  traditional_author: Moses
+- book: Deuteronomy
+  abbreviation: Deu
+  testament: OT
+  canonical_order: 5
+  genre: Pentateuch
+  chapter_count: 34
+  language_of_origin: Hebrew
+  traditional_author: Moses
+- book: Joshua
+  abbreviation: Jos
+  testament: OT
+  canonical_order: 6
+  genre: Historical Books
+  chapter_count: 24
+  language_of_origin: Hebrew
+  traditional_author: Joshua
+- book: Judges
+  abbreviation: Jdg
+  testament: OT
+  canonical_order: 7
+  genre: Historical Books
+  chapter_count: 21
+  language_of_origin: Hebrew
+  traditional_author: Samuel (traditional)
+- book: Ruth
+  abbreviation: Rth
+  testament: OT
+  canonical_order: 8
+  genre: Historical Books
+  chapter_count: 4
+  language_of_origin: Hebrew
+  traditional_author: Samuel (traditional)
+- book: 1 Samuel
+  abbreviation: 1Sa
+  testament: OT
+  canonical_order: 9
+  genre: Historical Books
+  chapter_count: 31
+  language_of_origin: Hebrew
+  traditional_author: Samuel / Nathan / Gad
+- book: 2 Samuel
+  abbreviation: 2Sa
+  testament: OT
+  canonical_order: 10
+  genre: Historical Books
+  chapter_count: 24
+  language_of_origin: Hebrew
+  traditional_author: Nathan / Gad
+- book: 1 Kings
+  abbreviation: 1Ki
+  testament: OT
+  canonical_order: 11
+  genre: Historical Books
+  chapter_count: 22
+  language_of_origin: Hebrew
+  traditional_author: Jeremiah (traditional)
+- book: 2 Kings
+  abbreviation: 2Ki
+  testament: OT
+  canonical_order: 12
+  genre: Historical Books
+  chapter_count: 25
+  language_of_origin: Hebrew
+  traditional_author: Jeremiah (traditional)
+- book: 1 Chronicles
+  abbreviation: 1Ch
+  testament: OT
+  canonical_order: 13
+  genre: Historical Books
+  chapter_count: 29
+  language_of_origin: Hebrew
+  traditional_author: Ezra (traditional)
+- book: 2 Chronicles
+  abbreviation: 2Ch
+  testament: OT
+  canonical_order: 14
+  genre: Historical Books
+  chapter_count: 36
+  language_of_origin: Hebrew
+  traditional_author: Ezra (traditional)
+- book: Ezra
+  abbreviation: Ezr
+  testament: OT
+  canonical_order: 15
+  genre: Historical Books
+  chapter_count: 10
+  language_of_origin: Hebrew and Aramaic
+  traditional_author: Ezra
+- book: Nehemiah
+  abbreviation: Neh
+  testament: OT
+  canonical_order: 16
+  genre: Historical Books
+  chapter_count: 13
+  language_of_origin: Hebrew
+  traditional_author: Nehemiah
+- book: Esther
+  abbreviation: Est
+  testament: OT
+  canonical_order: 17
+  genre: Historical Books
+  chapter_count: 10
+  language_of_origin: Hebrew
+  traditional_author: Unknown
+- book: Job
+  abbreviation: Job
+  testament: OT
+  canonical_order: 18
+  genre: Wisdom Literature
+  chapter_count: 42
+  language_of_origin: Hebrew
+  traditional_author: Unknown
+- book: Psalms
+  abbreviation: Psa
+  testament: OT
+  canonical_order: 19
+  genre: Wisdom Literature
+  chapter_count: 150
+  language_of_origin: Hebrew
+  traditional_author: David and others
+- book: Proverbs
+  abbreviation: Pro
+  testament: OT
+  canonical_order: 20
+  genre: Wisdom Literature
+  chapter_count: 31
+  language_of_origin: Hebrew
+  traditional_author: Solomon and others
+- book: Ecclesiastes
+  abbreviation: Ecc
+  testament: OT
+  canonical_order: 21
+  genre: Wisdom Literature
+  chapter_count: 12
+  language_of_origin: Hebrew
+  traditional_author: Solomon (traditional)
+- book: Song of Songs
+  abbreviation: Son
+  testament: OT
+  canonical_order: 22
+  genre: Wisdom Literature
+  chapter_count: 8
+  language_of_origin: Hebrew
+  traditional_author: Solomon (traditional)
+- book: Isaiah
+  abbreviation: Isa
+  testament: OT
+  canonical_order: 23
+  genre: Major Prophets
+  chapter_count: 66
+  language_of_origin: Hebrew
+  traditional_author: Isaiah
+- book: Jeremiah
+  abbreviation: Jer
+  testament: OT
+  canonical_order: 24
+  genre: Major Prophets
+  chapter_count: 52
+  language_of_origin: Hebrew
+  traditional_author: Jeremiah
+- book: Lamentations
+  abbreviation: Lam
+  testament: OT
+  canonical_order: 25
+  genre: Major Prophets
+  chapter_count: 5
+  language_of_origin: Hebrew
+  traditional_author: Jeremiah (traditional)
+- book: Ezekiel
+  abbreviation: Eze
+  testament: OT
+  canonical_order: 26
+  genre: Major Prophets
+  chapter_count: 48
+  language_of_origin: Hebrew
+  traditional_author: Ezekiel
+- book: Daniel
+  abbreviation: Dan
+  testament: OT
+  canonical_order: 27
+  genre: Major Prophets
+  chapter_count: 12
+  language_of_origin: Hebrew and Aramaic
+  traditional_author: Daniel
+- book: Hosea
+  abbreviation: Hos
+  testament: OT
+  canonical_order: 28
+  genre: Minor Prophets
+  chapter_count: 14
+  language_of_origin: Hebrew
+  traditional_author: Hosea
+- book: Joel
+  abbreviation: Jol
+  testament: OT
+  canonical_order: 29
+  genre: Minor Prophets
+  chapter_count: 3
+  language_of_origin: Hebrew
+  traditional_author: Joel
+- book: Amos
+  abbreviation: Amo
+  testament: OT
+  canonical_order: 30
+  genre: Minor Prophets
+  chapter_count: 9
+  language_of_origin: Hebrew
+  traditional_author: Amos
+- book: Obadiah
+  abbreviation: Oba
+  testament: OT
+  canonical_order: 31
+  genre: Minor Prophets
+  chapter_count: 1
+  language_of_origin: Hebrew
+  traditional_author: Obadiah
+- book: Jonah
+  abbreviation: Jon
+  testament: OT
+  canonical_order: 32
+  genre: Minor Prophets
+  chapter_count: 4
+  language_of_origin: Hebrew
+  traditional_author: Jonah
+- book: Micah
+  abbreviation: Mic
+  testament: OT
+  canonical_order: 33
+  genre: Minor Prophets
+  chapter_count: 7
+  language_of_origin: Hebrew
+  traditional_author: Micah
+- book: Nahum
+  abbreviation: Nah
+  testament: OT
+  canonical_order: 34
+  genre: Minor Prophets
+  chapter_count: 3
+  language_of_origin: Hebrew
+  traditional_author: Nahum
+- book: Habakkuk
+  abbreviation: Hab
+  testament: OT
+  canonical_order: 35
+  genre: Minor Prophets
+  chapter_count: 3
+  language_of_origin: Hebrew
+  traditional_author: Habakkuk
+- book: Zephaniah
+  abbreviation: Zep
+  testament: OT
+  canonical_order: 36
+  genre: Minor Prophets
+  chapter_count: 3
+  language_of_origin: Hebrew
+  traditional_author: Zephaniah
+- book: Haggai
+  abbreviation: Hag
+  testament: OT
+  canonical_order: 37
+  genre: Minor Prophets
+  chapter_count: 2
+  language_of_origin: Hebrew
+  traditional_author: Haggai
+- book: Zechariah
+  abbreviation: Zec
+  testament: OT
+  canonical_order: 38
+  genre: Minor Prophets
+  chapter_count: 14
+  language_of_origin: Hebrew
+  traditional_author: Zechariah
+- book: Malachi
+  abbreviation: Mal
+  testament: OT
+  canonical_order: 39
+  genre: Minor Prophets
+  chapter_count: 4
+  language_of_origin: Hebrew
+  traditional_author: Malachi
+- book: Matthew
+  abbreviation: Mat
+  testament: NT
+  canonical_order: 40
+  genre: Gospels
+  chapter_count: 28
+  language_of_origin: Greek
+  traditional_author: Matthew
+- book: Mark
+  abbreviation: Mrk
+  testament: NT
+  canonical_order: 41
+  genre: Gospels
+  chapter_count: 16
+  language_of_origin: Greek
+  traditional_author: John Mark
+- book: Luke
+  abbreviation: Luk
+  testament: NT
+  canonical_order: 42
+  genre: Gospels
+  chapter_count: 24
+  language_of_origin: Greek
+  traditional_author: Luke
+- book: John
+  abbreviation: Jhn
+  testament: NT
+  canonical_order: 43
+  genre: Gospels
+  chapter_count: 21
+  language_of_origin: Greek
+  traditional_author: John
+- book: Acts
+  abbreviation: Act
+  testament: NT
+  canonical_order: 44
+  genre: Acts
+  chapter_count: 28
+  language_of_origin: Greek
+  traditional_author: Luke
+- book: Romans
+  abbreviation: Rom
+  testament: NT
+  canonical_order: 45
+  genre: Pauline Epistles
+  chapter_count: 16
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: 1 Corinthians
+  abbreviation: 1Co
+  testament: NT
+  canonical_order: 46
+  genre: Pauline Epistles
+  chapter_count: 16
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: 2 Corinthians
+  abbreviation: 2Co
+  testament: NT
+  canonical_order: 47
+  genre: Pauline Epistles
+  chapter_count: 13
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: Galatians
+  abbreviation: Gal
+  testament: NT
+  canonical_order: 48
+  genre: Pauline Epistles
+  chapter_count: 6
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: Ephesians
+  abbreviation: Eph
+  testament: NT
+  canonical_order: 49
+  genre: Pauline Epistles
+  chapter_count: 6
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: Philippians
+  abbreviation: Phl
+  testament: NT
+  canonical_order: 50
+  genre: Pauline Epistles
+  chapter_count: 4
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: Colossians
+  abbreviation: Col
+  testament: NT
+  canonical_order: 51
+  genre: Pauline Epistles
+  chapter_count: 4
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: 1 Thessalonians
+  abbreviation: 1Th
+  testament: NT
+  canonical_order: 52
+  genre: Pauline Epistles
+  chapter_count: 5
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: 2 Thessalonians
+  abbreviation: 2Th
+  testament: NT
+  canonical_order: 53
+  genre: Pauline Epistles
+  chapter_count: 3
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: 1 Timothy
+  abbreviation: 1Ti
+  testament: NT
+  canonical_order: 54
+  genre: Pauline Epistles
+  chapter_count: 6
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: 2 Timothy
+  abbreviation: 2Ti
+  testament: NT
+  canonical_order: 55
+  genre: Pauline Epistles
+  chapter_count: 4
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: Titus
+  abbreviation: Tit
+  testament: NT
+  canonical_order: 56
+  genre: Pauline Epistles
+  chapter_count: 3
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: Philemon
+  abbreviation: Phm
+  testament: NT
+  canonical_order: 57
+  genre: Pauline Epistles
+  chapter_count: 1
+  language_of_origin: Greek
+  traditional_author: Paul
+- book: Hebrews
+  abbreviation: Heb
+  testament: NT
+  canonical_order: 58
+  genre: General Epistles
+  chapter_count: 13
+  language_of_origin: Greek
+  traditional_author: Unknown
+- book: James
+  abbreviation: Jms
+  testament: NT
+  canonical_order: 59
+  genre: General Epistles
+  chapter_count: 5
+  language_of_origin: Greek
+  traditional_author: James
+- book: 1 Peter
+  abbreviation: 1Pe
+  testament: NT
+  canonical_order: 60
+  genre: General Epistles
+  chapter_count: 5
+  language_of_origin: Greek
+  traditional_author: Peter
+- book: 2 Peter
+  abbreviation: 2Pe
+  testament: NT
+  canonical_order: 61
+  genre: General Epistles
+  chapter_count: 3
+  language_of_origin: Greek
+  traditional_author: Peter
+- book: 1 John
+  abbreviation: 1Jn
+  testament: NT
+  canonical_order: 62
+  genre: General Epistles
+  chapter_count: 5
+  language_of_origin: Greek
+  traditional_author: John
+- book: 2 John
+  abbreviation: 2Jn
+  testament: NT
+  canonical_order: 63
+  genre: General Epistles
+  chapter_count: 1
+  language_of_origin: Greek
+  traditional_author: John
+- book: 3 John
+  abbreviation: 3Jn
+  testament: NT
+  canonical_order: 64
+  genre: General Epistles
+  chapter_count: 1
+  language_of_origin: Greek
+  traditional_author: John
+- book: Jude
+  abbreviation: Jud
+  testament: NT
+  canonical_order: 65
+  genre: General Epistles
+  chapter_count: 1
+  language_of_origin: Greek
+  traditional_author: Jude
+- book: Revelation
+  abbreviation: Rev
+  testament: NT
+  canonical_order: 66
+  genre: Apocalyptic
+  chapter_count: 22
+  language_of_origin: Greek
+  traditional_author: John
+- book: Wisdom of Solomon
+  abbreviation: Wis
+  testament: Deuterocanon
+  canonical_order: 70
+  genre: Wisdom Literature
+  chapter_count: 19
+  language_of_origin: Greek
+  traditional_author: Unknown
+- book: Song of Solomon
+  abbreviation: Son
+  testament: OT
+  canonical_order: 22
+  genre: Wisdom Literature
+  chapter_count: 8
+  language_of_origin: Hebrew
+  traditional_author: Solomon (traditional)
+  alias_of: Song of Songs

@@ -47,3 +47,21 @@
   city: Sydney
   state: NSW
   country: Australia
+
+- name: North Coast Church
+  legal_name: NORTH COAST CHURCH INC
+  denomination: Non-denominational
+  website: https://northcoastchurch.org.au/
+  rss_feed_url: https://feed.pod.co/sermons-ncc-2
+  city: Balcatta
+  state: WA
+  country: Australia
+
+- name: Grace Community Church
+  legal_name: SIMPLYGOD CHURCH INCORPORATED
+  denomination: Non-denominational
+  website: https://gracecommunity.org.au/
+  rss_feed_url: https://rss.buzzsprout.com/2031032.rss
+  city: Connolly
+  state: WA
+  country: Australia

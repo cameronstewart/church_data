@@ -1,0 +1,28 @@
+table 'Time Intelligence'
+	lineageTag: d8f235ea-ffc5-4152-8344-e54b74f4a065
+
+	calculationGroup
+
+		calculationItem Current = SELECTEDMEASURE()
+
+		calculationItem YTD = CALCULATE ( SELECTEDMEASURE(), DATESYTD ( 'Dim Date'[Date] ) )
+
+		calculationItem PY = CALCULATE ( SELECTEDMEASURE(), SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) )
+
+		calculationItem YoY = SELECTEDMEASURE() - CALCULATE ( SELECTEDMEASURE(), SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) )
+
+		calculationItem 'YoY %' = VAR _py = CALCULATE ( SELECTEDMEASURE(), SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) ) RETURN DIVIDE ( SELECTEDMEASURE() - _py, _py )
+
+			formatStringDefinition = "+0.0%;-0.0%;0.0%"
+
+		calculationItem 'Trailing 12M' = CALCULATE ( SELECTEDMEASURE(), DATESINPERIOD ( 'Dim Date'[Date], MAX ( 'Dim Date'[Date] ), -12, MONTH ) )
+
+		calculationItem 'Last 30 Days' = CALCULATE ( SELECTEDMEASURE(), DATESINPERIOD ( 'Dim Date'[Date], MAX ( 'Dim Date'[Date] ), -30, DAY ) )
+
+		calculationItem 'Last 90 Days' = CALCULATE ( SELECTEDMEASURE(), DATESINPERIOD ( 'Dim Date'[Date], MAX ( 'Dim Date'[Date] ), -90, DAY ) )
+
+	column 'Time Period'
+		dataType: string
+		lineageTag: b5cd9553-432a-4314-a215-964204ddd904
+		sourceColumn: Name
+

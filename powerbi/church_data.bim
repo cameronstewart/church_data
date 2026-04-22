@@ -1,0 +1,1269 @@
+{
+  "name": "ChurchData",
+  "compatibilityLevel": 1604,
+  "model": {
+    "name": "ChurchData",
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Churches",
+        "description": "Church/source dimension",
+        "lineageTag": "92ffeede-3905-4244-a44b-24377cf42165",
+        "columns": [
+          {
+            "name": "ChurchID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "id",
+            "lineageTag": "ffe256cb-84bc-4d9c-9b81-d0cf30ba9d90",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Name",
+            "dataType": "string",
+            "sourceColumn": "name",
+            "lineageTag": "6df83270-dd99-4cd7-9d64-0d56d4ec44ef"
+          },
+          {
+            "name": "Denomination",
+            "dataType": "string",
+            "sourceColumn": "denomination",
+            "lineageTag": "1a9d4be4-3af2-4b7c-aedc-ea038375ed17"
+          },
+          {
+            "name": "Website",
+            "dataType": "string",
+            "sourceColumn": "website",
+            "lineageTag": "90a23f9d-2724-424a-875b-73cce8a080c3",
+            "dataCategory": "WebUrl"
+          },
+          {
+            "name": "RSSFeedURL",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "rss_feed_url",
+            "lineageTag": "c50e5a48-e0ce-401f-989e-329de259746f",
+            "dataCategory": "WebUrl"
+          },
+          {
+            "name": "City",
+            "dataType": "string",
+            "sourceColumn": "city",
+            "lineageTag": "ca4da873-09d1-4e1c-b637-d4f2952a4ecf",
+            "dataCategory": "City"
+          },
+          {
+            "name": "State",
+            "dataType": "string",
+            "sourceColumn": "state",
+            "lineageTag": "15987d7b-6c8d-4e94-b7e0-83ca9c567f29",
+            "dataCategory": "StateOrProvince"
+          },
+          {
+            "name": "Country",
+            "dataType": "string",
+            "sourceColumn": "country",
+            "lineageTag": "f6cdb4bb-9798-4d2c-a8c3-d2d80f0f6785",
+            "dataCategory": "Country"
+          },
+          {
+            "name": "Latitude",
+            "dataType": "double",
+            "sourceColumn": "lat",
+            "lineageTag": "c7f241af-9d04-4008-a48d-920d93c97e35",
+            "dataCategory": "Latitude",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Longitude",
+            "dataType": "double",
+            "sourceColumn": "lon",
+            "lineageTag": "7d193e7a-d86f-4c62-b321-6f1aa6bfbd37",
+            "dataCategory": "Longitude",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FeedType",
+            "dataType": "string",
+            "sourceColumn": "feed_type",
+            "lineageTag": "8cc949a0-263a-4e87-bb1e-0781aa040d58"
+          },
+          {
+            "name": "CreatedAt",
+            "dataType": "dateTime",
+            "sourceColumn": "created_at",
+            "lineageTag": "b0298ff7-7152-4a83-bc6f-9a9d8c1231ce"
+          },
+          {
+            "name": "UpdatedAt",
+            "dataType": "dateTime",
+            "sourceColumn": "updated_at",
+            "lineageTag": "5cb682ac-5818-45d0-8a1f-6c173e031976"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Churches",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=E:\\CodeProjects\\church_data\\data\\church_data.db;\", \"SELECT id, name, denomination, website, rss_feed_url, city, state, country, lat, lon, feed_type, created_at, updated_at FROM churches\")\nin\n    Source"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Church Count",
+            "expression": "COUNTROWS ( Churches )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "4fca12db-a3ef-4f03-8d3e-8816bb772669"
+          },
+          {
+            "name": "Churches With Feed",
+            "expression": "CALCULATE ( [Church Count], NOT ( ISBLANK ( Churches[RSSFeedURL] ) ) )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "604325e1-15b6-4e77-89bb-95828a0b280e"
+          },
+          {
+            "name": "Denominations Represented",
+            "expression": "DISTINCTCOUNT ( Churches[Denomination] )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "56afc8c3-eb85-4fe8-8092-f26cb9bb0240"
+          },
+          {
+            "name": "States Represented",
+            "expression": "DISTINCTCOUNT ( Churches[State] )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "415276d2-de82-44e7-8109-69bdb5b4eb20"
+          },
+          {
+            "name": "Cities Represented",
+            "expression": "DISTINCTCOUNT ( Churches[City] )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "c8317275-d48a-4577-bbf3-df5dcbaa8b1d"
+          },
+          {
+            "name": "Coverage %",
+            "description": "Share of churches with at least one sermon ingested.",
+            "expression": "DIVIDE ( [Churches With Sermons], [Church Count] )",
+            "formatString": "0.0%",
+            "displayFolder": "Health",
+            "lineageTag": "18237511-7ed8-4c82-9513-8f580d7385cf"
+          },
+          {
+            "name": "Active Churches (90d)",
+            "description": "Churches with at least one sermon in the trailing 90 days.",
+            "expression": "CALCULATE (\n    [Churches With Sermons],\n    DATESINPERIOD ( DimDate[Date], MAX ( DimDate[Date] ), -90, DAY )\n)",
+            "formatString": "#,0",
+            "displayFolder": "Health",
+            "lineageTag": "b28432b1-7340-47ea-8c96-73e50d4b807b"
+          },
+          {
+            "name": "Dormant Churches (>180d)",
+            "description": "Churches whose most recent sermon is older than 180 days.",
+            "expression": "VAR _cutoff = MAX ( DimDate[Date] ) - 180\nRETURN\n    CALCULATE (\n        [Church Count],\n        FILTER (\n            Churches,\n            VAR _latest =\n                CALCULATE ( MAX ( Sermons[SermonDate] ) )\n            RETURN\n                NOT ( ISBLANK ( _latest ) ) && _latest < _cutoff\n        )\n    )",
+            "formatString": "#,0",
+            "displayFolder": "Health",
+            "lineageTag": "a8b63561-34eb-450e-8e13-715e5cc3255d"
+          }
+        ]
+      },
+      {
+        "name": "Sermons",
+        "description": "Sermon fact table",
+        "lineageTag": "09fe45a0-da9b-4800-b664-51717196d90e",
+        "columns": [
+          {
+            "name": "SermonID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "id",
+            "lineageTag": "2460c1cd-c11b-4197-821d-338ace6547d2",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ChurchID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "church_id",
+            "lineageTag": "cad61aa4-e9e6-4588-9009-d85bb50c5b12",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Title",
+            "dataType": "string",
+            "sourceColumn": "title",
+            "lineageTag": "c7234808-3dbf-4268-b60b-55b13f4842a2"
+          },
+          {
+            "name": "Author",
+            "dataType": "string",
+            "sourceColumn": "author",
+            "lineageTag": "4442423b-ad72-4443-9be0-cf95b55ffdb9"
+          },
+          {
+            "name": "Preacher",
+            "dataType": "string",
+            "sourceColumn": "preacher",
+            "lineageTag": "b859e202-e657-44ad-a90a-80706b409c5b"
+          },
+          {
+            "name": "Summary",
+            "dataType": "string",
+            "sourceColumn": "summary",
+            "lineageTag": "d30ef2f4-cd62-488d-a390-3157ca3a1460"
+          },
+          {
+            "name": "SermonDate",
+            "dataType": "dateTime",
+            "sourceColumn": "sermon_date",
+            "lineageTag": "2e27b75e-6de7-40a5-a65b-6e5f56a54b03"
+          },
+          {
+            "name": "PublishedAt",
+            "dataType": "dateTime",
+            "sourceColumn": "published_at",
+            "lineageTag": "d0c6a8b5-daf0-46ba-acf5-8521253ab649"
+          },
+          {
+            "name": "AudioURL",
+            "dataType": "string",
+            "sourceColumn": "audio_url",
+            "lineageTag": "627bbfc0-6e9c-4b6b-87f9-a021d9890b50",
+            "dataCategory": "WebUrl"
+          },
+          {
+            "name": "DurationSeconds",
+            "dataType": "int64",
+            "sourceColumn": "duration_seconds",
+            "formatString": "#,0",
+            "lineageTag": "dd774783-74ec-4c2c-9c3e-d07f1ff028ed",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "GUID",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "guid",
+            "lineageTag": "cf51b3e6-4196-45f7-879a-5026a4816f0a"
+          },
+          {
+            "name": "SourceLink",
+            "dataType": "string",
+            "sourceColumn": "source_link",
+            "lineageTag": "c2c5c5fb-99b0-452f-b905-5fcb00c7d139",
+            "dataCategory": "WebUrl"
+          },
+          {
+            "name": "SeriesName",
+            "dataType": "string",
+            "sourceColumn": "series_name",
+            "lineageTag": "9ebbf148-de88-4769-8116-d02022cc888a"
+          },
+          {
+            "name": "EpisodeNumber",
+            "dataType": "int64",
+            "sourceColumn": "episode_number",
+            "lineageTag": "51720ce2-e4f2-4abc-adb5-3abaa9f0fe72",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ImageURL",
+            "dataType": "string",
+            "sourceColumn": "image_url",
+            "lineageTag": "4c06fb91-4d3f-4462-aadb-6416be304c7b",
+            "dataCategory": "ImageUrl"
+          },
+          {
+            "name": "Keywords",
+            "dataType": "string",
+            "sourceColumn": "keywords",
+            "lineageTag": "2e2ef230-8963-45c1-86c6-6cf79140daaf"
+          },
+          {
+            "name": "TranscriptURL",
+            "dataType": "string",
+            "sourceColumn": "transcript_url",
+            "lineageTag": "80d99ad5-b2a9-4206-92bf-a66dec56be60",
+            "dataCategory": "WebUrl"
+          },
+          {
+            "name": "CreatedAt",
+            "dataType": "dateTime",
+            "sourceColumn": "created_at",
+            "lineageTag": "e639fef3-edb5-4a52-8d18-a0790e3a1fa0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sermons",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=E:\\CodeProjects\\church_data\\data\\church_data.db;\", \"SELECT id, church_id, title, author, preacher, summary, sermon_date, published_at, audio_url, duration_seconds, guid, source_link, series_name, episode_number, image_url, keywords, transcript_url, created_at FROM sermons\")\nin\n    Source"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Sermon Count",
+            "description": "Total number of sermons in the current filter context.",
+            "expression": "COUNTROWS ( Sermons )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "efec69e2-e3ba-473e-ac87-94686407971c"
+          },
+          {
+            "name": "Distinct Preachers",
+            "description": "Count of distinct preacher names.",
+            "expression": "DISTINCTCOUNT ( Sermons[Preacher] )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "ed37f775-72bd-45d9-85b0-d02d16f76d5e"
+          },
+          {
+            "name": "Distinct Series",
+            "description": "Count of distinct sermon series.",
+            "expression": "DISTINCTCOUNT ( Sermons[SeriesName] )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "e0f1ee19-59b5-4096-a8f5-063a541b37ae"
+          },
+          {
+            "name": "Churches With Sermons",
+            "description": "Count of churches that have at least one sermon in the current filter context.",
+            "expression": "DISTINCTCOUNT ( Sermons[ChurchID] )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "a5e68053-24f0-4fea-9bc1-ccd078ed1cac"
+          },
+          {
+            "name": "Avg Sermons per Church",
+            "description": "Average sermons per church across the current filter context.",
+            "expression": "DIVIDE ( [Sermon Count], [Churches With Sermons] )",
+            "formatString": "#,0.0",
+            "displayFolder": "Counts",
+            "lineageTag": "9d0ff6b5-efed-4cc2-a635-9011c5af6d05"
+          },
+          {
+            "name": "Total Duration (Hours)",
+            "description": "Total audio duration in hours.",
+            "expression": "DIVIDE ( SUM ( Sermons[DurationSeconds] ), 3600 )",
+            "formatString": "#,0.0",
+            "displayFolder": "Duration",
+            "lineageTag": "c6846517-c29d-4ec8-99b4-7cc576c2ee99"
+          },
+          {
+            "name": "Avg Duration (Minutes)",
+            "description": "Average sermon duration in minutes.",
+            "expression": "DIVIDE ( AVERAGE ( Sermons[DurationSeconds] ), 60 )",
+            "formatString": "#,0.0",
+            "displayFolder": "Duration",
+            "lineageTag": "48c9322e-8f06-4cf7-81e8-d243d41b614c"
+          },
+          {
+            "name": "First Sermon Date",
+            "description": "Earliest sermon date in the current filter context.",
+            "expression": "MIN ( Sermons[SermonDate] )",
+            "formatString": "Short Date",
+            "displayFolder": "Dates",
+            "lineageTag": "8805c372-4195-40dc-ae1f-3b1b67df55c9"
+          },
+          {
+            "name": "Latest Sermon Date",
+            "description": "Most recent sermon date in the current filter context.",
+            "expression": "MAX ( Sermons[SermonDate] )",
+            "formatString": "Short Date",
+            "displayFolder": "Dates",
+            "lineageTag": "26940723-1d0c-4461-bec0-6a49f9ce68fc"
+          },
+          {
+            "name": "Sermons YTD",
+            "description": "Year-to-date sermon count.",
+            "expression": "CALCULATE ( [Sermon Count], DATESYTD ( DimDate[Date] ) )",
+            "formatString": "#,0",
+            "displayFolder": "Time Intelligence",
+            "lineageTag": "1cd0fdd9-567e-456b-a5e6-79971edc7218"
+          },
+          {
+            "name": "Sermons PY",
+            "description": "Sermon count for the same period in the prior year.",
+            "expression": "CALCULATE ( [Sermon Count], SAMEPERIODLASTYEAR ( DimDate[Date] ) )",
+            "formatString": "#,0",
+            "displayFolder": "Time Intelligence",
+            "lineageTag": "22d35675-e16c-49a7-8de2-70e9989f9009"
+          },
+          {
+            "name": "Sermons YoY",
+            "description": "Absolute year-on-year change in sermon count.",
+            "expression": "[Sermon Count] - [Sermons PY]",
+            "formatString": "+#,0;-#,0;0",
+            "displayFolder": "Time Intelligence",
+            "lineageTag": "63a01bcd-a344-49a4-992c-18cd6cab8e5b"
+          },
+          {
+            "name": "Sermons YoY %",
+            "description": "Year-on-year percentage change in sermon count.",
+            "expression": "DIVIDE ( [Sermons YoY], [Sermons PY] )",
+            "formatString": "+0.0%;-0.0%;0.0%",
+            "displayFolder": "Time Intelligence",
+            "lineageTag": "fc6f2378-5cd1-4faf-9988-c2ce9431ff79"
+          },
+          {
+            "name": "Sermons Trailing 12M",
+            "description": "Rolling 12-month sermon count.",
+            "expression": "CALCULATE ( [Sermon Count], DATESINPERIOD ( DimDate[Date], MAX ( DimDate[Date] ), -12, MONTH ) )",
+            "formatString": "#,0",
+            "displayFolder": "Time Intelligence",
+            "lineageTag": "5821f8c3-7ae0-4ff3-b7ae-a78fe5a8cfbf"
+          },
+          {
+            "name": "Sermons Last 30 Days",
+            "description": "Sermon count over the trailing 30 days.",
+            "expression": "CALCULATE ( [Sermon Count], DATESINPERIOD ( DimDate[Date], MAX ( DimDate[Date] ), -30, DAY ) )",
+            "formatString": "#,0",
+            "displayFolder": "Time Intelligence",
+            "lineageTag": "11d08d13-a5de-4d19-a154-e7d7526c4e9e"
+          }
+        ]
+      },
+      {
+        "name": "BibleReferences",
+        "description": "Bible references extracted from sermons",
+        "lineageTag": "bd64cebd-e651-4e1c-bd39-aa4a347cfbb0",
+        "columns": [
+          {
+            "name": "BibleRefID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "id",
+            "lineageTag": "ec8243ee-240f-40e5-9220-c35362400b9a",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SermonID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "sermon_id",
+            "lineageTag": "607a3101-1636-40e6-aa26-60ba195263e4",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Book",
+            "dataType": "string",
+            "sourceColumn": "book",
+            "lineageTag": "c5ebe965-b3cb-4a75-9564-99e633509018"
+          },
+          {
+            "name": "Chapter",
+            "dataType": "int64",
+            "sourceColumn": "chapter",
+            "lineageTag": "77edf7a2-62b8-4e61-ae5d-eca8606b57be",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "VerseStart",
+            "dataType": "int64",
+            "sourceColumn": "verse_start",
+            "lineageTag": "4521af3b-dd1b-4047-b85d-dcaccbb2f95c",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "VerseEnd",
+            "dataType": "int64",
+            "sourceColumn": "verse_end",
+            "lineageTag": "fafd2f18-2fe6-4d6c-ba3d-a58c700a9f09",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ReferenceText",
+            "dataType": "string",
+            "sourceColumn": "reference_text",
+            "lineageTag": "6b23fd9d-ec32-44a5-af7e-e8239e046c92"
+          },
+          {
+            "name": "Confidence",
+            "dataType": "double",
+            "sourceColumn": "confidence",
+            "formatString": "0.00",
+            "lineageTag": "569d391c-130a-4e8d-bcbc-a912b84ce3b0",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "BibleReferences",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=E:\\CodeProjects\\church_data\\data\\church_data.db;\", \"SELECT id, sermon_id, book, chapter, verse_start, verse_end, reference_text, confidence FROM bible_references\")\nin\n    Source"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Bible Reference Count",
+            "description": "Total bible references extracted across sermons.",
+            "expression": "COUNTROWS ( BibleReferences )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "92e2bef5-2417-453c-acd9-1ee53d25d82c"
+          },
+          {
+            "name": "Distinct Books Cited",
+            "expression": "DISTINCTCOUNT ( BibleReferences[Book] )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "c18ab2f1-5d22-4445-8194-1c5fe2a84dc3"
+          },
+          {
+            "name": "Distinct Chapters Cited",
+            "expression": "COUNTROWS ( SUMMARIZE ( BibleReferences, BibleReferences[Book], BibleReferences[Chapter] ) )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "ca624cc3-373d-4816-b9f1-893c1e305a05"
+          },
+          {
+            "name": "Sermons with Bible Refs",
+            "expression": "DISTINCTCOUNT ( BibleReferences[SermonID] )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "7385d688-8c81-41a5-83a1-decfbe13a5c7"
+          },
+          {
+            "name": "Avg Refs per Sermon",
+            "expression": "DIVIDE ( [Bible Reference Count], [Sermons with Bible Refs] )",
+            "formatString": "#,0.0",
+            "displayFolder": "Counts",
+            "lineageTag": "af456710-68af-4137-a35e-7a91feec394e"
+          },
+          {
+            "name": "OT Reference Count",
+            "description": "Bible references from Old Testament books.",
+            "expression": "CALCULATE (\n    [Bible Reference Count],\n    BibleReferences[Book] IN {\n        \"Genesis\", \"Exodus\", \"Leviticus\", \"Numbers\", \"Deuteronomy\",\n        \"Joshua\", \"Judges\", \"Ruth\", \"1 Samuel\", \"2 Samuel\",\n        \"1 Kings\", \"2 Kings\", \"1 Chronicles\", \"2 Chronicles\",\n        \"Ezra\", \"Nehemiah\", \"Esther\", \"Job\", \"Psalms\", \"Proverbs\",\n        \"Ecclesiastes\", \"Song of Solomon\", \"Song of Songs\",\n        \"Isaiah\", \"Jeremiah\", \"Lamentations\", \"Ezekiel\", \"Daniel\",\n        \"Hosea\", \"Joel\", \"Amos\", \"Obadiah\", \"Jonah\", \"Micah\",\n        \"Nahum\", \"Habakkuk\", \"Zephaniah\", \"Haggai\", \"Zechariah\", \"Malachi\"\n    }\n)",
+            "formatString": "#,0",
+            "displayFolder": "Testament Split",
+            "lineageTag": "1dbb7d86-fd32-468f-8c5d-c37495f89add"
+          },
+          {
+            "name": "NT Reference Count",
+            "description": "Bible references from New Testament books.",
+            "expression": "CALCULATE (\n    [Bible Reference Count],\n    BibleReferences[Book] IN {\n        \"Matthew\", \"Mark\", \"Luke\", \"John\", \"Acts\",\n        \"Romans\", \"1 Corinthians\", \"2 Corinthians\", \"Galatians\",\n        \"Ephesians\", \"Philippians\", \"Colossians\",\n        \"1 Thessalonians\", \"2 Thessalonians\",\n        \"1 Timothy\", \"2 Timothy\", \"Titus\", \"Philemon\",\n        \"Hebrews\", \"James\", \"1 Peter\", \"2 Peter\",\n        \"1 John\", \"2 John\", \"3 John\", \"Jude\", \"Revelation\"\n    }\n)",
+            "formatString": "#,0",
+            "displayFolder": "Testament Split",
+            "lineageTag": "b87fa4da-00fe-440d-8fd2-2037016eaaed"
+          },
+          {
+            "name": "OT Share %",
+            "expression": "DIVIDE ( [OT Reference Count], [Bible Reference Count] )",
+            "formatString": "0.0%",
+            "displayFolder": "Testament Split",
+            "lineageTag": "e4789a46-46f9-4edd-8409-28a806cfa4c6"
+          },
+          {
+            "name": "NT Share %",
+            "expression": "DIVIDE ( [NT Reference Count], [Bible Reference Count] )",
+            "formatString": "0.0%",
+            "displayFolder": "Testament Split",
+            "lineageTag": "77e17c4f-3c24-42bb-b5ca-a44743d2fbba"
+          },
+          {
+            "name": "Most Cited Book",
+            "description": "Book with the highest reference count in the current filter context.",
+            "expression": "VAR _ranked =\n    TOPN (\n        1,\n        SUMMARIZE ( BibleReferences, BibleReferences[Book], \"Refs\", [Bible Reference Count] ),\n        [Refs], DESC\n    )\nRETURN\n    CONCATENATEX ( _ranked, BibleReferences[Book], \", \" )",
+            "displayFolder": "Rankings",
+            "lineageTag": "73c4ae3f-d52d-4e4b-a85c-02669f647528"
+          }
+        ]
+      },
+      {
+        "name": "Themes",
+        "description": "Themes tagged to sermons",
+        "lineageTag": "b3298bae-e8b3-4b2a-82c5-8b6185539b8b",
+        "columns": [
+          {
+            "name": "ThemeID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "id",
+            "lineageTag": "37fa9715-8e0b-4987-90a3-d5ab39a4990a",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SermonID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "sermon_id",
+            "lineageTag": "e1076e33-3241-4d6f-bb31-6885428473b8",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Theme",
+            "dataType": "string",
+            "sourceColumn": "theme",
+            "lineageTag": "5d512ff8-a57c-4881-9408-177312f2f51b"
+          },
+          {
+            "name": "Confidence",
+            "dataType": "double",
+            "sourceColumn": "confidence",
+            "formatString": "0.00",
+            "lineageTag": "c30ae167-c7c1-466b-b5e7-26e9f717c9f1",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Themes",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=E:\\CodeProjects\\church_data\\data\\church_data.db;\", \"SELECT id, sermon_id, theme, confidence FROM themes\")\nin\n    Source"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Theme Count",
+            "expression": "COUNTROWS ( Themes )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "24490510-b549-41eb-9c46-e528f1353637"
+          },
+          {
+            "name": "Distinct Themes",
+            "expression": "DISTINCTCOUNT ( Themes[Theme] )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "77dc39e4-04cb-40dc-bd7e-b6ce348231c5"
+          },
+          {
+            "name": "Sermons with Themes",
+            "expression": "DISTINCTCOUNT ( Themes[SermonID] )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "35a8d19e-7ee5-4f82-9df6-6f9d633146e7"
+          },
+          {
+            "name": "Avg Themes per Sermon",
+            "expression": "DIVIDE ( [Theme Count], [Sermons with Themes] )",
+            "formatString": "#,0.0",
+            "displayFolder": "Counts",
+            "lineageTag": "be914609-dc74-47fd-a3c9-ba883769f6b9"
+          },
+          {
+            "name": "Avg Theme Confidence",
+            "expression": "AVERAGE ( Themes[Confidence] )",
+            "formatString": "0.00",
+            "displayFolder": "Quality",
+            "lineageTag": "799b6812-ed18-4c64-b2e1-d5a06d05850f"
+          },
+          {
+            "name": "Most Frequent Theme",
+            "expression": "VAR _ranked =\n    TOPN (\n        1,\n        SUMMARIZE ( Themes, Themes[Theme], \"Hits\", [Theme Count] ),\n        [Hits], DESC\n    )\nRETURN\n    CONCATENATEX ( _ranked, Themes[Theme], \", \" )",
+            "displayFolder": "Rankings",
+            "lineageTag": "1b203f0c-4a50-4fca-b850-1a7e5641dd93"
+          }
+        ]
+      },
+      {
+        "name": "FeedIngestLog",
+        "description": "Per-feed ingest outcomes",
+        "lineageTag": "21b6f3b0-3300-40f8-8942-58bbe153b1b0",
+        "columns": [
+          {
+            "name": "LogID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "id",
+            "lineageTag": "463844d2-608e-4a10-bfa4-e44f9c9a49bd",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RunID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "run_id",
+            "lineageTag": "eb1f243f-d307-4e00-b046-892e7f031356",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ChurchID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "church_id",
+            "lineageTag": "3af19bf8-c631-4c00-b829-8cfb96415ccf",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FeedURL",
+            "dataType": "string",
+            "sourceColumn": "feed_url",
+            "lineageTag": "406a070f-5890-4f88-9b32-f758a3c5154f",
+            "dataCategory": "WebUrl"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "sourceColumn": "status",
+            "lineageTag": "b1f485a9-3f38-462c-b5b6-6cf96416ab6d"
+          },
+          {
+            "name": "SermonsFound",
+            "dataType": "int64",
+            "sourceColumn": "sermons_found",
+            "formatString": "#,0",
+            "lineageTag": "9105a79d-65f6-4505-a68e-2601f97cb96e",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "SermonsAdded",
+            "dataType": "int64",
+            "sourceColumn": "sermons_added",
+            "formatString": "#,0",
+            "lineageTag": "09d33b7c-cc9d-414c-afda-cf9e7d1fde26",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "BibleRefsAdded",
+            "dataType": "int64",
+            "sourceColumn": "bible_refs_added",
+            "formatString": "#,0",
+            "lineageTag": "c7df6dc2-cd63-454b-8e02-796c64b3a0cd",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "ThemesAdded",
+            "dataType": "int64",
+            "sourceColumn": "themes_added",
+            "formatString": "#,0",
+            "lineageTag": "88f6c521-f281-4bc4-96be-256893e9e82c",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "ErrorDetail",
+            "dataType": "string",
+            "sourceColumn": "error_detail",
+            "lineageTag": "575211df-9303-4393-a3cf-bc554e6b9f3d"
+          },
+          {
+            "name": "DurationMs",
+            "dataType": "int64",
+            "sourceColumn": "duration_ms",
+            "formatString": "#,0",
+            "lineageTag": "8fae231a-04b4-432a-88c6-fd56cafb6206",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "AttemptedAt",
+            "dataType": "dateTime",
+            "sourceColumn": "attempted_at",
+            "lineageTag": "f8f939c7-d872-4531-9201-353ad389c5da"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "FeedIngestLog",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=E:\\CodeProjects\\church_data\\data\\church_data.db;\", \"SELECT id, run_id, church_id, feed_url, status, sermons_found, sermons_added, bible_refs_added, themes_added, error_detail, duration_ms, attempted_at FROM feed_ingest_log\")\nin\n    Source"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Ingest Attempts",
+            "expression": "COUNTROWS ( FeedIngestLog )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "7b266073-0eb8-4c83-9f9a-d8cb724d4b21"
+          },
+          {
+            "name": "Ingest Successes",
+            "expression": "CALCULATE ( [Ingest Attempts], FeedIngestLog[Status] = \"success\" )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "48759f35-636b-4699-a5d0-a84d601a6fef"
+          },
+          {
+            "name": "Ingest Failures",
+            "expression": "CALCULATE ( [Ingest Attempts], FeedIngestLog[Status] <> \"success\" )",
+            "formatString": "#,0",
+            "displayFolder": "Counts",
+            "lineageTag": "22412c84-9441-4d1e-a045-247594be22e1"
+          },
+          {
+            "name": "Ingest Success Rate",
+            "expression": "DIVIDE ( [Ingest Successes], [Ingest Attempts] )",
+            "formatString": "0.0%",
+            "displayFolder": "Health",
+            "lineageTag": "1cf9d8e3-a675-4605-b8d7-ef4f82c972cb"
+          },
+          {
+            "name": "Sermons Added (Log)",
+            "expression": "SUM ( FeedIngestLog[SermonsAdded] )",
+            "formatString": "#,0",
+            "displayFolder": "Volume",
+            "lineageTag": "8591572a-e951-4eda-b2f9-6e5104e42db9"
+          },
+          {
+            "name": "Sermons Found (Log)",
+            "expression": "SUM ( FeedIngestLog[SermonsFound] )",
+            "formatString": "#,0",
+            "displayFolder": "Volume",
+            "lineageTag": "bc020758-fdb9-4ba9-8c7a-4c7c5ca4ecf0"
+          },
+          {
+            "name": "Bible Refs Added (Log)",
+            "expression": "SUM ( FeedIngestLog[BibleRefsAdded] )",
+            "formatString": "#,0",
+            "displayFolder": "Volume",
+            "lineageTag": "1313a991-8a55-478c-9ec2-9f679f70fd2d"
+          },
+          {
+            "name": "Themes Added (Log)",
+            "expression": "SUM ( FeedIngestLog[ThemesAdded] )",
+            "formatString": "#,0",
+            "displayFolder": "Volume",
+            "lineageTag": "0541fee0-8866-4c22-943f-f068ad6722aa"
+          },
+          {
+            "name": "Avg Ingest Duration (s)",
+            "expression": "DIVIDE ( AVERAGE ( FeedIngestLog[DurationMs] ), 1000 )",
+            "formatString": "#,0.0",
+            "displayFolder": "Health",
+            "lineageTag": "ac5bfcc0-348d-42e3-9833-ebe3a23b6d68"
+          },
+          {
+            "name": "Total Ingest Duration (min)",
+            "expression": "DIVIDE ( SUM ( FeedIngestLog[DurationMs] ), 60000 )",
+            "formatString": "#,0.0",
+            "displayFolder": "Health",
+            "lineageTag": "7ac9bff5-6717-4c61-b7b1-d8c94630cc2a"
+          },
+          {
+            "name": "Feeds With Errors",
+            "expression": "CALCULATE ( DISTINCTCOUNT ( FeedIngestLog[FeedURL] ), FeedIngestLog[Status] <> \"success\" )",
+            "formatString": "#,0",
+            "displayFolder": "Health",
+            "lineageTag": "f3089125-ab5b-4c36-9871-9a1ebf21f3e7"
+          }
+        ]
+      },
+      {
+        "name": "IngestionRuns",
+        "description": "Ingestion run header",
+        "lineageTag": "4970a245-fe18-447e-a843-92f1d47d0ee6",
+        "columns": [
+          {
+            "name": "RunID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "id",
+            "lineageTag": "c80bcf18-ae1e-4378-a917-f5feed1045e5",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Command",
+            "dataType": "string",
+            "sourceColumn": "command",
+            "lineageTag": "d964f231-f184-42a6-9f80-4f48a08e6cf8"
+          },
+          {
+            "name": "StartedAt",
+            "dataType": "dateTime",
+            "sourceColumn": "started_at",
+            "lineageTag": "0140d18a-b360-4da6-990a-140085de3d8c"
+          },
+          {
+            "name": "FinishedAt",
+            "dataType": "dateTime",
+            "sourceColumn": "finished_at",
+            "lineageTag": "3f2d9a52-1103-494a-81bf-cab8981620cb"
+          },
+          {
+            "name": "FeedsProcessed",
+            "dataType": "int64",
+            "sourceColumn": "feeds_processed",
+            "formatString": "#,0",
+            "lineageTag": "4a3a4f23-6eec-4371-93df-0d7ef7755156",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "SermonsAdded",
+            "dataType": "int64",
+            "sourceColumn": "sermons_added",
+            "formatString": "#,0",
+            "lineageTag": "fa9e5909-c503-47af-8c77-5952a412f42f",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "Errors",
+            "dataType": "int64",
+            "sourceColumn": "errors",
+            "formatString": "#,0",
+            "lineageTag": "a7760d9b-9e59-4bbf-8f1a-762db331bc37",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "Notes",
+            "dataType": "string",
+            "sourceColumn": "notes",
+            "lineageTag": "3f35717e-cf30-4626-aa3f-ddf7ae395d5b"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "IngestionRuns",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=E:\\CodeProjects\\church_data\\data\\church_data.db;\", \"SELECT id, command, started_at, finished_at, feeds_processed, sermons_added, errors, notes FROM ingestion_runs\")\nin\n    Source"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Run Count",
+            "expression": "COUNTROWS ( IngestionRuns )",
+            "formatString": "#,0",
+            "displayFolder": "Runs",
+            "lineageTag": "fd6e761b-a69a-4b76-81df-385fe60c32e9"
+          },
+          {
+            "name": "Feeds Processed (Total)",
+            "expression": "SUM ( IngestionRuns[FeedsProcessed] )",
+            "formatString": "#,0",
+            "displayFolder": "Runs",
+            "lineageTag": "fbdb1801-68f5-4107-8430-48272712b7e3"
+          },
+          {
+            "name": "Sermons Added (Runs)",
+            "expression": "SUM ( IngestionRuns[SermonsAdded] )",
+            "formatString": "#,0",
+            "displayFolder": "Runs",
+            "lineageTag": "1c5266a9-ab41-43c0-b453-a2c75ac3ce8e"
+          },
+          {
+            "name": "Run Error Count",
+            "expression": "SUM ( IngestionRuns[Errors] )",
+            "formatString": "#,0",
+            "displayFolder": "Runs",
+            "lineageTag": "53b49bf7-ace9-4f7e-b634-6cf5f11ae4b2"
+          },
+          {
+            "name": "Last Run",
+            "expression": "MAX ( IngestionRuns[StartedAt] )",
+            "formatString": "General Date",
+            "displayFolder": "Runs",
+            "lineageTag": "cd6243fb-eeed-476c-88ec-fc8b7d2d1d43"
+          },
+          {
+            "name": "Avg Run Duration (min)",
+            "expression": "AVERAGEX (\n    FILTER ( IngestionRuns, NOT ( ISBLANK ( IngestionRuns[FinishedAt] ) ) ),\n    DATEDIFF ( IngestionRuns[StartedAt], IngestionRuns[FinishedAt], SECOND ) / 60\n)",
+            "formatString": "#,0.0",
+            "displayFolder": "Runs",
+            "lineageTag": "ca668239-3201-442d-ba1e-142fe1db9c03"
+          }
+        ]
+      },
+      {
+        "name": "FeedCandidates",
+        "description": "Discovered feed URLs awaiting review",
+        "lineageTag": "113b71dd-f43d-4c0e-aacc-71f8f5f8daee",
+        "columns": [
+          {
+            "name": "CandidateID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "id",
+            "lineageTag": "06cda671-28cf-4169-95cf-45326f85ffbb",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "URL",
+            "dataType": "string",
+            "sourceColumn": "url",
+            "lineageTag": "4ec22a88-a998-4693-9b9b-8f69244c0873",
+            "dataCategory": "WebUrl"
+          },
+          {
+            "name": "Source",
+            "dataType": "string",
+            "sourceColumn": "source",
+            "lineageTag": "63a612b3-8c5a-4d4f-9e63-75dbe1480065"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "sourceColumn": "status",
+            "lineageTag": "ed8bd0ca-2001-4389-8669-67ec0388081e"
+          },
+          {
+            "name": "Notes",
+            "dataType": "string",
+            "sourceColumn": "notes",
+            "lineageTag": "2c915d7f-7fda-4c97-a1c3-99ecb11669af"
+          },
+          {
+            "name": "FoundAt",
+            "dataType": "dateTime",
+            "sourceColumn": "found_at",
+            "lineageTag": "7ad9a7e7-450d-4848-9161-d82fc550a148"
+          },
+          {
+            "name": "CheckedAt",
+            "dataType": "dateTime",
+            "sourceColumn": "checked_at",
+            "lineageTag": "23e9710f-4bc9-468e-a1be-787defbe3670"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "FeedCandidates",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=E:\\CodeProjects\\church_data\\data\\church_data.db;\", \"SELECT id, url, source, status, notes, found_at, checked_at FROM feed_candidates\")\nin\n    Source"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimDate",
+        "description": "Date dimension for time intelligence",
+        "lineageTag": "d214f6d0-ccb7-47c7-8aa0-7307d8928a37",
+        "dataCategory": "Time",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "isUnique": true,
+            "sourceColumn": "Date",
+            "formatString": "Short Date",
+            "lineageTag": "51e2ed67-aef5-40b8-af87-491d4c06c4ab",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "sourceColumn": "Year",
+            "lineageTag": "1a60175f-e27c-436b-abc9-15f97123fade",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "QuarterNum",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "QuarterNum",
+            "lineageTag": "799e5534-17cc-451b-9bbc-d21719a54192",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quarter",
+            "dataType": "string",
+            "sourceColumn": "Quarter",
+            "sortByColumn": "QuarterNum",
+            "lineageTag": "e88b1c75-66ac-4759-9bc3-57b1b6ff640e",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "YearQuarter",
+            "dataType": "string",
+            "sourceColumn": "YearQuarter",
+            "lineageTag": "b9bdcec4-ae5d-4110-96ca-1d9b1b9a76b8",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthNum",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "MonthNum",
+            "lineageTag": "7936d0af-1e27-4827-a568-4a7a38db687a",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthName",
+            "dataType": "string",
+            "sourceColumn": "MonthName",
+            "sortByColumn": "MonthNum",
+            "lineageTag": "fc37d20a-9e84-4a14-847b-70f720701566",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthShort",
+            "dataType": "string",
+            "sourceColumn": "MonthShort",
+            "sortByColumn": "MonthNum",
+            "lineageTag": "8f2f6215-bdad-4e4b-a50a-df6f5b418957",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "YearMonth",
+            "dataType": "string",
+            "sourceColumn": "YearMonth",
+            "lineageTag": "03f87c72-7cc7-470c-b75d-28eb94f8599a",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "YearMonthLabel",
+            "dataType": "string",
+            "sourceColumn": "YearMonthLabel",
+            "sortByColumn": "YearMonth",
+            "lineageTag": "4f12cdec-9924-426e-8234-1bc2855cb51c",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "WeekNum",
+            "dataType": "int64",
+            "sourceColumn": "WeekNum",
+            "lineageTag": "73fa4576-9b95-462d-ba96-5d9fab958549",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "YearWeek",
+            "dataType": "int64",
+            "sourceColumn": "YearWeek",
+            "lineageTag": "4bc53582-135b-486d-a6f3-5593a831f930",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DayOfMonth",
+            "dataType": "int64",
+            "sourceColumn": "DayOfMonth",
+            "lineageTag": "530bfd53-a3f4-4869-a4f3-9c9cf0d279c1",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DayOfWeekNum",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "DayOfWeekNum",
+            "lineageTag": "a082bdac-081a-49df-bb18-f500c8d25d00",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DayOfWeek",
+            "dataType": "string",
+            "sourceColumn": "DayOfWeek",
+            "sortByColumn": "DayOfWeekNum",
+            "lineageTag": "a0a502d5-f020-471f-b549-ee65c4af7b3b",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DayOfWeekShort",
+            "dataType": "string",
+            "sourceColumn": "DayOfWeekShort",
+            "sortByColumn": "DayOfWeekNum",
+            "lineageTag": "4af1e20c-6b6a-4f8e-90a5-2de0eaaf13e4",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "IsWeekend",
+            "dataType": "boolean",
+            "sourceColumn": "IsWeekend",
+            "lineageTag": "566983bd-8340-4999-9dcb-b6f5c27d7390",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "IsSunday",
+            "dataType": "boolean",
+            "sourceColumn": "IsSunday",
+            "lineageTag": "5f7e321a-d30c-42e5-aaee-34849ccae518",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimDate",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    StartDate = #date(2000, 1, 1),\n    EndDate = #date(2030, 12, 31),\n    NumberOfDays = Duration.Days(EndDate - StartDate) + 1,\n    DateList = List.Dates(StartDate, NumberOfDays, #duration(1,0,0,0)),\n    ToTable = Table.FromList(DateList, Splitter.SplitByNothing(), {\"Date\"}),\n    TypedDate = Table.TransformColumnTypes(ToTable, {{\"Date\", type date}}),\n    AddYear = Table.AddColumn(TypedDate, \"Year\", each Date.Year([Date]), Int64.Type),\n    AddQuarterNum = Table.AddColumn(AddYear, \"QuarterNum\", each Date.QuarterOfYear([Date]), Int64.Type),\n    AddQuarter = Table.AddColumn(AddQuarterNum, \"Quarter\", each \"Q\" & Text.From(Date.QuarterOfYear([Date])), type text),\n    AddYearQuarter = Table.AddColumn(AddQuarter, \"YearQuarter\", each Text.From(Date.Year([Date])) & \" Q\" & Text.From(Date.QuarterOfYear([Date])), type text),\n    AddMonthNum = Table.AddColumn(AddYearQuarter, \"MonthNum\", each Date.Month([Date]), Int64.Type),\n    AddMonthName = Table.AddColumn(AddMonthNum, \"MonthName\", each Date.MonthName([Date]), type text),\n    AddMonthShort = Table.AddColumn(AddMonthName, \"MonthShort\", each Text.Start(Date.MonthName([Date]), 3), type text),\n    AddYearMonth = Table.AddColumn(AddMonthShort, \"YearMonth\", each Date.ToText([Date], \"yyyy-MM\"), type text),\n    AddYearMonthLabel = Table.AddColumn(AddYearMonth, \"YearMonthLabel\", each Date.ToText([Date], \"MMM yyyy\"), type text),\n    AddWeekNum = Table.AddColumn(AddYearMonthLabel, \"WeekNum\", each Date.WeekOfYear([Date]), Int64.Type),\n    AddYearWeek = Table.AddColumn(AddWeekNum, \"YearWeek\", each Date.Year([Date]) * 100 + Date.WeekOfYear([Date]), Int64.Type),\n    AddDayOfMonth = Table.AddColumn(AddYearWeek, \"DayOfMonth\", each Date.Day([Date]), Int64.Type),\n    AddDayOfWeekNum = Table.AddColumn(AddDayOfMonth, \"DayOfWeekNum\", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),\n    AddDayOfWeek = Table.AddColumn(AddDayOfWeekNum, \"DayOfWeek\", each Date.DayOfWeekName([Date]), type text),\n    AddDayOfWeekShort = Table.AddColumn(AddDayOfWeek, \"DayOfWeekShort\", each Text.Start(Date.DayOfWeekName([Date]), 3), type text),\n    AddIsWeekend = Table.AddColumn(AddDayOfWeekShort, \"IsWeekend\", each Date.DayOfWeek([Date], Day.Monday) >= 5, type logical),\n    AddIsSunday = Table.AddColumn(AddIsWeekend, \"IsSunday\", each Date.DayOfWeek([Date], Day.Sunday) = 0, type logical)\nin\n    AddIsSunday"
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Sermons_Churches",
+        "fromTable": "Sermons",
+        "fromColumn": "ChurchID",
+        "toTable": "Churches",
+        "toColumn": "ChurchID"
+      },
+      {
+        "name": "BibleReferences_Sermons",
+        "fromTable": "BibleReferences",
+        "fromColumn": "SermonID",
+        "toTable": "Sermons",
+        "toColumn": "SermonID"
+      },
+      {
+        "name": "Themes_Sermons",
+        "fromTable": "Themes",
+        "fromColumn": "SermonID",
+        "toTable": "Sermons",
+        "toColumn": "SermonID"
+      },
+      {
+        "name": "FeedIngestLog_Churches",
+        "fromTable": "FeedIngestLog",
+        "fromColumn": "ChurchID",
+        "toTable": "Churches",
+        "toColumn": "ChurchID"
+      },
+      {
+        "name": "FeedIngestLog_IngestionRuns",
+        "fromTable": "FeedIngestLog",
+        "fromColumn": "RunID",
+        "toTable": "IngestionRuns",
+        "toColumn": "RunID"
+      },
+      {
+        "name": "Sermons_DimDate",
+        "fromTable": "Sermons",
+        "fromColumn": "SermonDate",
+        "toTable": "DimDate",
+        "toColumn": "Date",
+        "joinOnDateBehavior": "datePartOnly"
+      },
+      {
+        "name": "Sermons_DimDate_Published",
+        "fromTable": "Sermons",
+        "fromColumn": "PublishedAt",
+        "toTable": "DimDate",
+        "toColumn": "Date",
+        "isActive": false,
+        "joinOnDateBehavior": "datePartOnly"
+      },
+      {
+        "name": "IngestionRuns_DimDate",
+        "fromTable": "IngestionRuns",
+        "fromColumn": "StartedAt",
+        "toTable": "DimDate",
+        "toColumn": "Date",
+        "joinOnDateBehavior": "datePartOnly"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"MCP-PBIModeling\"]"
+      }
+    ]
+  }
+}

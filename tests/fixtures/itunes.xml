@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+     xmlns:podcast="https://podcastindex.org/namespace/1.0"
+     version="2.0">
   <channel>
     <title>Test iTunes Sermons</title>
     <link>https://example.org/</link>
@@ -10,6 +12,11 @@
       <itunes:author>Pastor Jones</itunes:author>
       <itunes:subtitle>A message on Matthew 6</itunes:subtitle>
       <itunes:duration>35:20</itunes:duration>
+      <itunes:season>2</itunes:season>
+      <itunes:episode>4</itunes:episode>
+      <itunes:image href="https://example.org/art/prayer.jpg"/>
+      <itunes:keywords>prayer, gospel, matthew</itunes:keywords>
+      <podcast:transcript url="https://example.org/transcript/prayer.vtt" type="text/vtt"/>
       <guid>itunes-001</guid>
       <pubDate>Sun, 03 Mar 2024 09:30:00 +0000</pubDate>
       <description>Prayer, faith, and trusting God from Matthew 6:5-13.</description>

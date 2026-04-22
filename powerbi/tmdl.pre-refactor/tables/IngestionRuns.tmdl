@@ -1,0 +1,60 @@
+/// Ingestion run header
+table IngestionRuns
+	lineageTag: 4970a245-fe18-447e-a843-92f1d47d0ee6
+
+	column RunID
+		dataType: int64
+		isHidden
+		lineageTag: c80bcf18-ae1e-4378-a917-f5feed1045e5
+		summarizeBy: none
+		sourceColumn: id
+
+	column Command
+		dataType: string
+		lineageTag: d964f231-f184-42a6-9f80-4f48a08e6cf8
+		sourceColumn: command
+
+	column StartedAt
+		dataType: dateTime
+		lineageTag: 0140d18a-b360-4da6-990a-140085de3d8c
+		sourceColumn: started_at
+
+	column FinishedAt
+		dataType: dateTime
+		lineageTag: 3f2d9a52-1103-494a-81bf-cab8981620cb
+		sourceColumn: finished_at
+
+	column FeedsProcessed
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4a3a4f23-6eec-4371-93df-0d7ef7755156
+		summarizeBy: sum
+		sourceColumn: feeds_processed
+
+	column SermonsAdded
+		dataType: int64
+		formatString: #,0
+		lineageTag: fa9e5909-c503-47af-8c77-5952a412f42f
+		summarizeBy: sum
+		sourceColumn: sermons_added
+
+	column Errors
+		dataType: int64
+		formatString: #,0
+		lineageTag: a7760d9b-9e59-4bbf-8f1a-762db331bc37
+		summarizeBy: sum
+		sourceColumn: errors
+
+	column Notes
+		dataType: string
+		lineageTag: 3f35717e-cf30-4626-aa3f-ddf7ae395d5b
+		sourceColumn: notes
+
+	partition IngestionRuns = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=E:\CodeProjects\church_data\data\church_data.db;", "SELECT id, command, started_at, finished_at, feeds_processed, sermons_added, errors, notes FROM ingestion_runs")
+				in
+				    Source
+

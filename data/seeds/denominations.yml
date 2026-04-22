@@ -1,25 +1,800 @@
 # Denominational directories to scrape for member-church URLs.
 #
-# `link_selector` is a CSS selector matched against the rendered HTML of
-# `url`. It should target the <a> tags whose href points at a member church's
-# website. Selectors may need tweaking over time; the validator in
-# discovery/validators.py is the safety net.
-#
-# Keep these conservative — each directory should be spot-checked before
-# enabling in production. Entries marked `enabled: false` are skipped.
+# The new crawler (directory_crawler.py) uses broad link extraction + smart
+# filtering instead of CSS selectors. `link_selector` is retained for backward
+# compatibility with the old discover command but ignored by crawl-directory.
 
-- denomination: Anglican Diocese of Sydney
-  url: https://www.sydneyanglicans.net/churches
+# --- NSW ---
+
+- denomination: Anglican
+  state: NSW
+  url: https://sydneyanglicans.net/livestreams
   link_selector: "a.church-link, a[href*='.anglican.asn.au'], a[href*='.org.au'][href*='church']"
 
-- denomination: Presbyterian Church of Australia (NSW)
+- denomination: Presbyterian
+  state: NSW
   url: https://pcnsw.org.au/churches/
   link_selector: "a[href^='http']:not([href*='pcnsw.org.au']):not([href*='facebook']):not([href*='twitter'])"
 
-- denomination: Baptist Churches NSW & ACT
+- denomination: Baptist
+  state: NSW
   url: https://nswactbaptists.org.au/find-a-church/
   link_selector: "a[href^='http']:not([href*='nswactbaptists']):not([href*='facebook']):not([href*='twitter']):not([href*='mailto'])"
 
-- denomination: Australian Christian Churches
+# --- VIC ---
+
+- denomination: Baptist
+  state: VIC
+  url: https://buv.com.au/find-a-church/
+  link_selector: ""
+
+- denomination: Presbyterian
+  state: VIC
+  url: https://presbyterian.org.au/find-a-church/
+  link_selector: ""
+
+- denomination: Anglican
+  state: VIC
+  url: https://melbourneanglican.org.au/find-a-church/
+  link_selector: ""
+
+# --- QLD ---
+
+- denomination: Baptist
+  state: QLD
+  url: https://qb.com.au/churches/
+  link_selector: ""
+
+- denomination: Presbyterian
+  state: QLD
+  url: https://pcq.org.au/churches/
+  link_selector: ""
+
+- denomination: Anglican
+  state: QLD
+  url: https://anglicanchurchsq.org.au/find-a-church/
+  link_selector: ""
+
+# --- WA ---
+
+- denomination: Baptist
+  state: WA
+  url: https://baptistwa.asn.au/churches/
+  link_selector: ""
+
+- denomination: Anglican
+  state: WA
+  url: https://www.perth.anglican.org/parishes/
+  link_selector: ""
+
+# --- SA ---
+
+- denomination: Baptist
+  state: SA
+  url: https://sabaptist.asn.au/churches/
+  link_selector: ""
+
+- denomination: Anglican
+  state: SA
+  url: https://www.adelaide.anglican.com.au/parishes/
+  link_selector: ""
+
+# --- TAS ---
+
+- denomination: Baptist
+  state: TAS
+  url: https://tasbaptist.com.au/churches/
+  link_selector: ""
+
+- denomination: Anglican
+  state: TAS
+  url: https://anglicantas.org.au/parishes/
+  link_selector: ""
+
+# --- ACT ---
+
+- denomination: Anglican
+  state: ACT
+  url: https://anglicancg.org.au/find-a-church/
+  link_selector: ""
+
+# --- National / multi-state ---
+
+- denomination: Pentecostal
   url: https://www.acc.org.au/find-a-church/
-  link_selector: "a[href^='http']:not([href*='acc.org.au']):not([href*='facebook']):not([href*='instagram']):not([href*='youtube'])"
+  link_selector: ""
+
+- denomination: Churches of Christ
+  url: https://cofcaustralia.org/find-a-church/
+  link_selector: ""
+
+- denomination: Uniting
+  url: https://www.uca.org.au/find-a-church/
+  link_selector: ""
+
+# --- Workstream 2: expansion directories ---
+#
+# Appended to massively broaden coverage beyond the five original
+# denominations. URLs follow each denomination's most obvious parish/
+# congregation directory path; where a find-a-church page is
+# JavaScript-rendered the state-level landing page is used instead.
+# The directory crawler fails gracefully on 404s or empty pages —
+# status lands in the `crawl_state` table for triage.
+
+# --- Catholic (archdiocese and diocesan parish finders) ---
+
+- denomination: Catholic
+  state: NSW
+  url: https://www.sydneycatholic.org/parishes/
+  link_selector: ""
+
+- denomination: Catholic
+  state: NSW
+  url: https://bbcatholic.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: NSW
+  url: https://parracatholic.org/parishes/
+  link_selector: ""
+
+- denomination: Catholic
+  state: NSW
+  url: https://www.dow.org.au/parishes/
+  link_selector: ""
+
+- denomination: Catholic
+  state: NSW
+  url: https://mn.catholic.org.au/parishes/
+  link_selector: ""
+
+- denomination: Catholic
+  state: NSW
+  url: https://www.bathurst.catholic.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: NSW
+  url: https://www.wagga.catholic.org.au/parishes/
+  link_selector: ""
+
+- denomination: Catholic
+  state: NSW
+  url: https://www.armidale.catholic.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: NSW
+  url: https://lismorediocese.org/parishes/
+  link_selector: ""
+
+- denomination: Catholic
+  state: VIC
+  url: https://melbournecatholic.org/parish-finder
+  link_selector: ""
+
+- denomination: Catholic
+  state: VIC
+  url: https://www.ballarat.catholic.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: VIC
+  url: https://www.sandhurst.catholic.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: VIC
+  url: https://www.cdsale.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: QLD
+  url: https://brisbanecatholic.org.au/parishes/
+  link_selector: ""
+
+- denomination: Catholic
+  state: QLD
+  url: https://www.tsv.catholic.org.au/parishes/
+  link_selector: ""
+
+- denomination: Catholic
+  state: QLD
+  url: https://cairns.catholic.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: QLD
+  url: https://rok.catholic.net.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: QLD
+  url: https://twb.catholic.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: WA
+  url: https://www.perthcatholic.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: WA
+  url: https://www.bunburycatholic.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: WA
+  url: https://www.geraldtondiocese.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: SA
+  url: https://adelaide.catholic.org.au/find-a-parish
+  link_selector: ""
+
+- denomination: Catholic
+  state: SA
+  url: https://www.pp.catholic.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: TAS
+  url: https://hobart.catholic.org.au/parishes
+  link_selector: ""
+
+- denomination: Catholic
+  state: ACT
+  url: https://cgcatholic.org.au/parishes/
+  link_selector: ""
+
+- denomination: Catholic
+  state: NT
+  url: https://www.darwin.catholic.org.au/parishes
+  link_selector: ""
+
+# --- Lutheran ---
+
+- denomination: Lutheran
+  url: https://www.lca.org.au/find-a-church/
+  link_selector: ""
+
+- denomination: Lutheran
+  url: https://www.lca.org.au/congregations/
+  link_selector: ""
+
+# --- Seventh-day Adventist (national + state conferences) ---
+
+- denomination: Seventh-day Adventist
+  url: https://adventist.org.au/find-a-church/
+  link_selector: ""
+
+- denomination: Seventh-day Adventist
+  state: NSW
+  url: https://gsc.adventist.org.au/churches/
+  link_selector: ""
+
+- denomination: Seventh-day Adventist
+  state: NSW
+  url: https://nnsw.adventist.org.au/churches/
+  link_selector: ""
+
+- denomination: Seventh-day Adventist
+  state: VIC
+  url: https://vic.adventist.org.au/churches/
+  link_selector: ""
+
+- denomination: Seventh-day Adventist
+  state: QLD
+  url: https://sqc.adventist.org.au/churches/
+  link_selector: ""
+
+- denomination: Seventh-day Adventist
+  state: SA
+  url: https://sa.adventist.org.au/churches/
+  link_selector: ""
+
+- denomination: Seventh-day Adventist
+  state: WA
+  url: https://wa.adventist.org.au/churches/
+  link_selector: ""
+
+- denomination: Seventh-day Adventist
+  state: TAS
+  url: https://tas.adventist.org.au/churches/
+  link_selector: ""
+
+# --- Salvation Army ---
+# Note: the primary postcode-search page is JS-rendered. The static corps
+# directory pages below are used instead; they may need URL refinement.
+
+- denomination: Salvation Army
+  url: https://www.salvationarmy.org.au/find-us/
+  link_selector: ""
+
+- denomination: Salvation Army
+  url: https://www.salvationarmy.org.au/locations/
+  link_selector: ""
+
+# --- Uniting (per-synod) ---
+
+- denomination: Uniting
+  state: NSW
+  url: https://nswact.uca.org.au/find-a-church/
+  link_selector: ""
+
+- denomination: Uniting
+  state: VIC
+  url: https://ucavictas.org.au/find-a-congregation/
+  link_selector: ""
+
+- denomination: Uniting
+  state: QLD
+  url: https://ucaqld.com.au/congregations/
+  link_selector: ""
+
+- denomination: Uniting
+  state: SA
+  url: https://sa.uca.org.au/find-a-congregation
+  link_selector: ""
+
+- denomination: Uniting
+  state: WA
+  url: https://wa.uca.org.au/congregations/
+  link_selector: ""
+
+# --- Anglican (remaining dioceses not yet seeded) ---
+
+- denomination: Anglican
+  state: NSW
+  url: https://newcastleanglican.org.au/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: NSW
+  url: https://anglicanarmidale.org/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: NSW
+  url: https://anglicanbathurst.com.au/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: NSW
+  url: https://anglicandiocesegrafton.org.au/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: NSW
+  url: https://anglicanriverina.com/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: VIC
+  url: https://bendigoanglican.org.au/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: VIC
+  url: https://ballaratanglican.org.au/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: VIC
+  url: https://gippslandanglicans.org.au/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: VIC
+  url: https://wangaratta-anglican.org.au/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: QLD
+  url: https://anglicandnq.org/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: QLD
+  url: https://rockhamptonanglican.org.au/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: NT
+  url: https://anglicanchurchnt.com.au/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: WA
+  url: https://bunbury.anglican.org/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: WA
+  url: https://anglicandnwa.org/parishes/
+  link_selector: ""
+
+- denomination: Anglican
+  state: SA
+  url: https://willochra.anglican.org/parishes/
+  link_selector: ""
+
+# --- Non-denominational / independent networks ---
+# These are often JS-rendered. The crawler falls back to link extraction
+# from any server-rendered content present in the initial HTML.
+
+- denomination: Non-denominational
+  url: https://hillsong.com/locations/australia/
+  link_selector: ""
+
+- denomination: Non-denominational
+  url: https://c3churchglobal.com/find-a-church/
+  link_selector: ""
+
+- denomination: Non-denominational
+  url: https://planetshakers.com/locations/
+  link_selector: ""
+
+- denomination: Non-denominational
+  url: https://citylifechurch.com/locations/
+  link_selector: ""
+
+- denomination: Pentecostal
+  url: https://acc.org.au/churches/
+  link_selector: ""
+
+# --- Workstream 3: reformed, independent evangelical, and ethnic networks ---
+#
+# Added to broaden coverage beyond the mainline denominations. Many of these
+# are JS-rendered directories; the crawler falls back to static link
+# extraction and logs failures to `crawl_state` for triage.
+
+# --- FIEC Australia (Fellowship of Independent Evangelical Churches) ---
+
+- denomination: FIEC
+  url: https://fiec.org.au/churches/
+  link_selector: ""
+
+- denomination: FIEC
+  url: https://fiec.org.au/find-a-church/
+  link_selector: ""
+
+# --- Acts 29 (reformed church-planting network) ---
+
+- denomination: Acts 29
+  url: https://www.acts29.com/churches/
+  link_selector: ""
+
+# --- Christian Reformed Churches of Australia ---
+
+- denomination: Christian Reformed
+  url: https://crca.org.au/churches/
+  link_selector: ""
+
+- denomination: Christian Reformed
+  url: https://crca.org.au/find-a-church/
+  link_selector: ""
+
+# --- Vineyard Churches Australia ---
+
+- denomination: Vineyard
+  url: https://www.vineyard.org.au/churches/
+  link_selector: ""
+
+- denomination: Vineyard
+  url: https://www.vineyard.org.au/find-a-church/
+  link_selector: ""
+
+# --- Every Nation Australia ---
+
+- denomination: Every Nation
+  url: https://everynation.org.au/churches/
+  link_selector: ""
+
+- denomination: Every Nation
+  url: https://everynation.org.au/find-a-church/
+  link_selector: ""
+
+# --- International Network of Churches (INC) ---
+
+- denomination: INC
+  url: https://inc.net.au/churches/
+  link_selector: ""
+
+- denomination: INC
+  url: https://inc.net.au/find-a-church/
+  link_selector: ""
+
+# --- Eastern Orthodox ---
+
+- denomination: Greek Orthodox
+  url: https://greekorthodox.org.au/parishes/
+  link_selector: ""
+
+- denomination: Greek Orthodox
+  url: https://greekorthodox.org.au/find-a-parish/
+  link_selector: ""
+
+- denomination: Antiochian Orthodox
+  url: https://antiochian.org.au/parishes/
+  link_selector: ""
+
+- denomination: Coptic Orthodox
+  url: https://copticorthodox.org.au/churches/
+  link_selector: ""
+
+- denomination: Coptic Orthodox
+  url: https://copticorthodox.org.au/parishes/
+  link_selector: ""
+
+# --- Christian Brethren / Open Brethren (state-level assemblies) ---
+
+- denomination: Christian Brethren
+  state: NSW
+  url: https://www.cba.asn.au/assemblies/
+  link_selector: ""
+
+- denomination: Christian Brethren
+  state: VIC
+  url: https://cbmvic.org.au/assemblies/
+  link_selector: ""
+
+- denomination: Christian Brethren
+  state: QLD
+  url: https://cbaq.org.au/assemblies/
+  link_selector: ""
+
+- denomination: Christian Brethren
+  state: WA
+  url: https://cbawa.org.au/assemblies/
+  link_selector: ""
+
+# --- Wesleyan Methodist Church of Australia ---
+
+- denomination: Wesleyan Methodist
+  url: https://wesleyanmethodist.org.au/churches/
+  link_selector: ""
+
+- denomination: Wesleyan Methodist
+  url: https://wesleyanmethodist.org.au/find-a-church/
+  link_selector: ""
+
+# --- Church of the Nazarene Australia ---
+
+- denomination: Nazarene
+  url: https://nazarene.org.au/churches/
+  link_selector: ""
+
+- denomination: Nazarene
+  url: https://nazarene.org.au/find-a-church/
+  link_selector: ""
+
+# --- Chinese Christian Churches Association of Australia ---
+
+- denomination: Chinese Christian
+  url: https://cccaa.org.au/churches/
+  link_selector: ""
+
+- denomination: Chinese Christian
+  url: https://cccaa.org.au/member-churches/
+  link_selector: ""
+
+# --- Workstream 4: Eastern Catholic, ethnic Orthodox, African Pentecostal,
+# --- and minority networks ---
+#
+# Many of these sites are JS-rendered or use non-standard paths. Best-guess
+# URLs below; 404s and parse failures surface in `crawl_state` for triage.
+
+# --- Eastern Catholic (sui iuris churches in full communion with Rome) ---
+
+- denomination: Maronite Catholic
+  url: https://www.maronite.org.au/parishes/
+  link_selector: ""
+
+- denomination: Maronite Catholic
+  url: https://www.maronite.org.au/find-a-parish/
+  link_selector: ""
+
+- denomination: Melkite Catholic
+  url: https://www.melkite.org.au/parishes/
+  link_selector: ""
+
+- denomination: Ukrainian Catholic
+  url: https://www.catholicukes.org.au/parishes/
+  link_selector: ""
+
+- denomination: Chaldean Catholic
+  url: https://chaldean.org.au/parishes/
+  link_selector: ""
+
+- denomination: Syro-Malabar Catholic
+  url: https://syromalabarchurch.org.au/parishes/
+  link_selector: ""
+
+# --- Korean Presbyterian Church of Australia (KPCA) ---
+
+- denomination: Korean Presbyterian
+  url: https://koreanpresbyterian.org.au/churches/
+  link_selector: ""
+
+- denomination: Korean Presbyterian
+  url: https://koreanpresbyterian.org.au/find-a-church/
+  link_selector: ""
+
+# --- African Pentecostal networks ---
+
+- denomination: RCCG
+  url: https://rccgaustralia.org.au/parishes/
+  link_selector: ""
+
+- denomination: RCCG
+  url: https://rccgaustralia.org.au/find-a-parish/
+  link_selector: ""
+
+- denomination: Winners Chapel
+  url: https://livingfaithaustralia.org/churches/
+  link_selector: ""
+
+- denomination: MFM
+  url: https://mfmaustralia.org.au/branches/
+  link_selector: ""
+
+- denomination: Christ Apostolic Church
+  url: https://cacaustralia.org.au/churches/
+  link_selector: ""
+
+# --- Geneva Push (AU reformed church-planting network) ---
+
+- denomination: Geneva Push
+  url: https://genevapush.com/churches/
+  link_selector: ""
+
+- denomination: Geneva Push
+  url: https://genevapush.com/find-a-church/
+  link_selector: ""
+
+# --- Other Eastern Orthodox jurisdictions ---
+
+- denomination: Russian Orthodox
+  url: https://rocor.org.au/parishes/
+  link_selector: ""
+
+- denomination: Serbian Orthodox
+  url: https://spcmetropolitan.org.au/parishes/
+  link_selector: ""
+
+- denomination: Macedonian Orthodox
+  url: https://macorthchurch.org.au/parishes/
+  link_selector: ""
+
+- denomination: Romanian Orthodox
+  url: https://romanianorthodox.org.au/parishes/
+  link_selector: ""
+
+- denomination: Assyrian Church of the East
+  url: https://assyrianchurch.org.au/parishes/
+  link_selector: ""
+
+# --- Minority / independent networks ---
+
+- denomination: Diocese of the Southern Cross
+  url: https://southerncross.org.au/parishes/
+  link_selector: ""
+
+- denomination: Diocese of the Southern Cross
+  url: https://southerncross.org.au/find-a-church/
+  link_selector: ""
+
+- denomination: Congregational
+  url: https://congregational.org.au/churches/
+  link_selector: ""
+
+- denomination: Apostolic
+  url: https://actsglobal.church/churches/
+  link_selector: ""
+
+- denomination: Apostolic
+  url: https://actsglobal.church/find-a-church/
+  link_selector: ""
+
+- denomination: Foursquare
+  url: https://foursquare.org.au/churches/
+  link_selector: ""
+
+- denomination: Calvary Chapel
+  url: https://calvarychapel.org.au/churches/
+  link_selector: ""
+
+- denomination: Christian Churches (Restoration)
+  url: https://ccca.org.au/churches/
+  link_selector: ""
+
+- denomination: Plymouth Brethren
+  url: https://plymouthbrethrenchristianchurch.org/locations/
+  link_selector: ""
+
+- denomination: Free Methodist
+  url: https://fmcaustralia.org/churches/
+  link_selector: ""
+
+- denomination: Mennonite
+  url: https://anabaptist.org.au/churches/
+  link_selector: ""
+
+- denomination: Quaker
+  url: https://quakers.org.au/meetings/
+  link_selector: ""
+
+- denomination: Church of God
+  url: https://churchofgod.org.au/churches/
+  link_selector: ""
+
+# --- Additional Pentecostal networks ---
+
+- denomination: CRC Churches International
+  url: https://www.crcchurches.org/churches/
+  link_selector: ""
+
+- denomination: CRC Churches International
+  url: https://www.crcchurches.org/find-a-church/
+  link_selector: ""
+
+- denomination: Revival Fellowship
+  url: https://www.revivalfellowship.com/churches/
+  link_selector: ""
+
+- denomination: Revival Fellowship
+  url: https://www.revivalfellowship.com/find-a-church/
+  link_selector: ""
+
+- denomination: United Pentecostal
+  url: https://upca.org.au/churches/
+  link_selector: ""
+
+- denomination: United Pentecostal
+  url: https://upca.org.au/find-a-church/
+  link_selector: ""
+
+- denomination: Christian Life Churches
+  url: https://clc.org.au/churches/
+  link_selector: ""
+
+- denomination: Christian Life Churches
+  url: https://clc.org.au/find-a-church/
+  link_selector: ""
+
+- denomination: Potters House
+  url: https://pottershouse.org.au/churches/
+  link_selector: ""
+
+- denomination: Potters House
+  url: https://pottershouse.org.au/find-a-church/
+  link_selector: ""
+
+# --- Free / conservative Presbyterian splinters ---
+# Small but theologically distinct from the mainline PCA.
+
+- denomination: Presbyterian Church of Eastern Australia
+  url: https://pcea.org.au/congregations/
+  link_selector: ""
+
+- denomination: Presbyterian Church of Eastern Australia
+  url: https://pcea.org.au/find-a-church/
+  link_selector: ""
+
+- denomination: Free Presbyterian
+  url: https://fpcaustralia.org.au/churches/
+  link_selector: ""
+
+- denomination: Free Presbyterian
+  url: https://fpcaustralia.org.au/congregations/
+  link_selector: ""
+
+- denomination: Reformed Presbyterian
+  url: https://rpca.org.au/churches/
+  link_selector: ""
+
+- denomination: Evangelical Presbyterian
+  url: https://epc.org.au/churches/
+  link_selector: ""
